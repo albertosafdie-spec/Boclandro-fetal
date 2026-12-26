@@ -375,9 +375,12 @@
           <span class="text-xs sm:text-sm font-bold text-zinc-500 dark:text-zinc-400">sem</span>
         </div>
 
-        <span id="sticky-origin" data-tone="neutral" class="tone-badge inline-flex items-center px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap truncate max-w-[120px] shrink-0">
-          Sin EG
-        </span>
+        <div class="flex flex-col sm:flex-row items-end sm:items-center gap-0.5 sm:gap-1.5 min-w-0 shrink-0">
+          <span id="sticky-origin" data-tone="neutral" class="tone-badge inline-flex items-center px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap truncate max-w-[120px] shrink-0">
+            Sin EG
+          </span>
+          <span id="sticky-fpp" class="hidden text-[10px] sm:text-[11px] font-bold tabular text-zinc-500 dark:text-zinc-400 whitespace-nowrap"></span>
+        </div>
       </div>
 
       <!-- 3. Acciones rápidas compactas (nunca desbordan en móvil) -->
@@ -1651,6 +1654,7 @@
       const qDEl = document.getElementById('quick-eg-d');
       const pillWrap = document.getElementById('eg-pill-wrap');
       const originSticky = document.getElementById('sticky-origin');
+      const stickyFpp = document.getElementById('sticky-fpp');
       const resOrigin = document.getElementById('res-origin-badge');
       const resEgBig = document.getElementById('res-eg-big');
       const resCompare = document.getElementById('res-compare-line');
@@ -1745,6 +1749,7 @@
         resFumOpWrap.classList.remove('hidden');
         if (resFumOpLbl) resFumOpLbl.textContent = 'FUM estimada';
         resFumOp.textContent = formatDateAR(fumEst);
+        if (stickyFpp) { setText(stickyFpp, 'FPP ' + formatDateAR(fppInputDate)); stickyFpp.classList.remove('hidden'); }
         return;
       }
 
@@ -1812,6 +1817,7 @@
         } else {
           resFumOpWrap.classList.add('hidden');
         }
+        if (stickyFpp) { setText(stickyFpp, 'FPP ' + formatDateAR(fpp)); stickyFpp.classList.remove('hidden'); }
         return;
       }
 
@@ -1829,21 +1835,33 @@
         setAttr(pillWrap, 'data-tone', 'neutral');
         setText(originSticky, 'Sin EG');
         setAttr(originSticky, 'data-tone', 'neutral');
+        if (stickyFpp) stickyFpp.classList.add('hidden');
         setText(resOrigin, 'SIN CARGAR');
         setAttr(resOrigin, 'data-tone', 'neutral');
         setHTML(resEgBig, '0.0 <span class="text-lg font-semibold text-zinc-400">sem</span>');
         setText(resCompare, 'Cargá FUM, Eco 1T o FPP con números para evaluar redatación automática, o escribí la EG directo en la barra superior.');
         resDatesGrid.classList.add('hidden');
       } else {
+        const fumEst = addDays(refDate, -totDays);
+        const fppEst = addDays(refDate, 280 - totDays);
         state.gaOrigin = 'MANUAL';
+        state.fppDate = fppEst;
+        state.fumOpDate = fumEst;
+
         setAttr(pillWrap, 'data-tone', 'info');
         setText(originSticky, 'Manual');
         setAttr(originSticky, 'data-tone', 'info');
+        if (stickyFpp) { setText(stickyFpp, 'FPP ' + formatDateAR(fppEst)); stickyFpp.classList.remove('hidden'); }
+
         setText(resOrigin, 'EG MANUAL');
         setAttr(resOrigin, 'data-tone', 'info');
         setHTML(resEgBig, fmtGA(totDays) + ' <span class="text-lg font-semibold text-zinc-400">sem</span>');
-        setText(resCompare, 'Ingresada manualmente en el encabezado (sin cálculo por fechas).');
-        resDatesGrid.classList.add('hidden');
+        setText(resCompare, 'Ingresada manualmente en el encabezado. FPP y FUM estimadas automáticamente según la fecha de cálculo.');
+        resDatesGrid.classList.remove('hidden');
+        setText(resFpp, formatDateAR(fppEst));
+        resFumOpWrap.classList.remove('hidden');
+        if (resFumOpLbl) setText(resFumOpLbl, 'FUM estimada');
+        setText(resFumOp, formatDateAR(fumEst));
       }
     }
 
