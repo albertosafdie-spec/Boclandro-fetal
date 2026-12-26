@@ -317,6 +317,44 @@
     }
     .svg-pulse { transform-box: fill-box; transform-origin: center; animation: soft-pulse 2.4s ease-in-out infinite; }
 
+    /* Botón Wake Lock activo (pantalla siempre encendida) */
+    #btn-wakelock[data-active="true"] {
+      background-color: rgba(14, 165, 233, 0.16) !important;
+      border-color: rgba(14, 165, 233, 0.50) !important;
+      color: #0284c7 !important;
+    }
+    html.dark #btn-wakelock[data-active="true"] {
+      background-color: rgba(56, 189, 248, 0.20) !important;
+      border-color: rgba(56, 189, 248, 0.55) !important;
+      color: #38bdf8 !important;
+    }
+
+    /* Puntito indicador de datos cargados en pestañas */
+    .tab-dot {
+      display: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #0ea5e9;
+    }
+    [data-has-data="true"] .tab-dot { display: block; }
+    [data-active="true"] .tab-dot { background-color: #38bdf8; }
+
+    /* Botón reiniciar armado (doble toque para evitar borrado accidental) */
+    #btn-reset[data-armed="true"] {
+      background-color: rgba(244, 63, 94, 0.18) !important;
+      border-color: rgba(244, 63, 94, 0.55) !important;
+      color: #e11d48 !important;
+    }
+    html.dark #btn-reset[data-armed="true"] {
+      background-color: rgba(244, 63, 94, 0.25) !important;
+      border-color: rgba(251, 113, 133, 0.65) !important;
+      color: #fda4af !important;
+    }
+
+    /* Respaldo básico si se abre sin conexión y sin caché de Tailwind */
+    .hidden { display: none; }
+
     /* Estilo limpio de impresión / PDF */
     @media print {
       header, nav, main, #mobile-bottom-nav, #modal-biblio, #modal-install, #toast { display: none !important; }
@@ -367,10 +405,10 @@
       <div class="col-span-2 order-3 md:col-span-1 md:order-2 w-full min-w-0 flex items-center justify-between md:justify-center gap-2 pt-2 md:pt-0 border-t border-zinc-200/60 dark:border-white/[0.06] md:border-0">
         <div id="eg-pill-wrap" data-tone="neutral" class="inline-flex items-center border rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm shrink-0 max-w-full" title="Ingresá la EG actual manualmente sin cálculos">
           <span class="text-xs sm:text-sm font-black tracking-wider text-zinc-500 dark:text-zinc-400">EG</span>
-          <input id="quick-eg-w" type="number" inputmode="numeric" min="0" max="43" value="0" aria-label="Semanas"
+          <input id="quick-eg-w" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="43" value="0" aria-label="Semanas"
             class="eg-big-input w-11 sm:w-12 h-9 sm:h-10 text-center bg-zinc-100/90 dark:bg-black/40 rounded-xl text-xl sm:text-2xl font-black tabular text-zinc-950 dark:text-white border border-zinc-200/90 dark:border-white/10 focus:bg-white dark:focus:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
           <span class="text-lg sm:text-xl font-black text-zinc-400">.</span>
-          <input id="quick-eg-d" type="number" inputmode="numeric" min="0" max="6" value="0" aria-label="Días"
+          <input id="quick-eg-d" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="6" value="0" aria-label="Días"
             class="eg-big-input w-9 sm:w-10 h-9 sm:h-10 text-center bg-zinc-100/90 dark:bg-black/40 rounded-xl text-xl sm:text-2xl font-black tabular text-zinc-950 dark:text-white border border-zinc-200/90 dark:border-white/10 focus:bg-white dark:focus:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
           <span class="text-xs sm:text-sm font-bold text-zinc-500 dark:text-zinc-400">sem</span>
         </div>
@@ -406,6 +444,14 @@
           class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <!-- Pantalla siempre encendida (Wake Lock) -->
+        <button type="button" id="btn-wakelock" data-active="false" title="Mantener pantalla encendida (sala de eco / guardia)"
+          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
           </svg>
         </button>
 
@@ -447,6 +493,11 @@
   <!-- CONTENIDO PRINCIPAL                                                   -->
   <!-- ===================================================================== -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 md:py-7">
+    <!-- Indicador discreto de modo offline (solo visible si no hay conexión) -->
+    <div id="offline-pill" class="hidden mb-4 rounded-2xl bg-amber-500/12 border border-amber-500/30 px-4 py-2 text-xs font-bold text-amber-800 dark:text-amber-200 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+      <span>Sin conexión · Operando 100% local en este dispositivo.</span>
+    </div>
 
     <!-- =================================================================== -->
     <!-- PESTAÑA 1: DATACIÓN Y REDATACIÓN (FUM vs ECO 1T · FPP · TECLADO NUM)-->
@@ -527,12 +578,12 @@
               <div id="eco1t-sub-eg" class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label for="input-us-w" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Semanas</label>
-                  <input id="input-us-w" type="number" inputmode="numeric" min="5" max="15" placeholder="12"
+                  <input id="input-us-w" type="number" inputmode="numeric" enterkeyhint="next" min="5" max="15" placeholder="12"
                     class="w-full h-11 rounded-2xl glass-input px-3 text-sm font-semibold tabular" />
                 </div>
                 <div>
                   <label for="input-us-d" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Días</label>
-                  <input id="input-us-d" type="number" inputmode="numeric" min="0" max="6" placeholder="3"
+                  <input id="input-us-d" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="6" placeholder="3"
                     class="w-full h-11 rounded-2xl glass-input px-3 text-sm font-semibold tabular" />
                 </div>
               </div>
@@ -600,6 +651,59 @@
               <span id="res-fum-op" class="text-sm font-extrabold tabular text-sky-600 dark:text-sky-400 mt-0.5 block">--/--/----</span>
             </div>
           </div>
+
+          <!-- Ajuste fino rápido de EG (proyección sin perder tiempo) -->
+          <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Ajuste rápido EG</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="nudgeEG(-7)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">−1 sem</button>
+              <button type="button" onclick="nudgeEG(-1)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">−1 día</button>
+              <button type="button" onclick="nudgeEG(1)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">+1 día</button>
+              <button type="button" onclick="nudgeEG(7)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">+1 sem</button>
+            </div>
+          </div>
+
+          <!-- Time Machine + Fechas clave (plegable para mantener la pantalla limpia) -->
+          <details class="group pt-3 border-t border-zinc-200/70 dark:border-white/[0.07]">
+            <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-sky-600 dark:text-sky-400 py-1">
+              <span>Time Machine &amp; Fechas clave (34 / 37 / 39s)</span>
+              <svg class="w-4 h-4 text-zinc-400 transition group-open:rotate-180 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="pt-3 space-y-3">
+              <!-- Fechas clave automáticas -->
+              <div id="milestones-box" class="rounded-2xl glass-inset p-3 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+                Cargá una EG arriba para ver las fechas clave del embarazo.
+              </div>
+
+              <!-- Time Machine: Fecha -> EG -->
+              <div class="rounded-2xl glass-inset p-3 space-y-2">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Fecha → ¿Qué EG sería?</span>
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1 flex items-center">
+                    <input id="tm-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
+                      class="w-full h-10 rounded-xl glass-input pl-3 pr-10 text-xs font-semibold tabular" />
+                    <div class="absolute right-0.5 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400">
+                      <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                      <input type="date" tabindex="-1" id="tm-date-proxy" aria-label="Calendario Time Machine" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                    </div>
+                  </div>
+                  <span id="tm-eg-out" class="px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold tabular whitespace-nowrap">—</span>
+                </div>
+              </div>
+
+              <!-- Time Machine: EG -> ¿Qué fecha sería? -->
+              <div class="rounded-2xl glass-inset p-3 space-y-2">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">EG objetivo → ¿Qué fecha cae?</span>
+                <div class="flex items-center gap-2">
+                  <input id="tm-w" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="42" placeholder="37" class="w-16 h-10 text-center rounded-xl glass-input px-2 text-xs font-bold tabular" />
+                  <span class="text-xs font-black text-zinc-400">.</span>
+                  <input id="tm-d" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="6" placeholder="0" class="w-12 h-10 text-center rounded-xl glass-input px-2 text-xs font-bold tabular" />
+                  <span class="text-[11px] font-semibold text-zinc-400">sem</span>
+                  <span id="tm-date-out" class="ml-auto px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold tabular whitespace-nowrap">—</span>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -627,7 +731,7 @@
                 Peso Fetal Estimado (PFE)
               </label>
               <div class="relative">
-                <input id="input-efw-manual" type="number" inputmode="numeric" placeholder="ej. 1850"
+                <input id="input-efw-manual" type="number" inputmode="numeric" enterkeyhint="done" placeholder="ej. 1850"
                   class="w-full h-12 rounded-2xl glass-input pl-4 pr-12 text-lg font-extrabold tabular" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-zinc-400">g</span>
               </div>
@@ -666,7 +770,90 @@
                   <span id="bio-formula-used">Hadlock 4 (DBP+CC+CA+LF) · auto cm→mm</span>
                   <button type="button" id="btn-clear-bio" class="min-h-[36px] px-2.5 rounded-lg font-semibold text-rose-500 hover:bg-rose-500/10">Limpiar</button>
                 </div>
+                <div id="bio-ca-pct-row" class="hidden flex items-center justify-between rounded-xl glass-inset px-3 py-2 text-xs">
+                  <span class="font-semibold text-zinc-500 dark:text-zinc-400">Percentilo CA (Hadlock)</span>
+                  <span id="badge-ca-pct" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">—</span>
+                </div>
                 <div id="bio-sanity-warn" class="hidden text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-3.5 py-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Líquido Amniótico (LA · Bolsillo Vertical Máximo) -->
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Líquido Amniótico (LA)</h2>
+                <p id="la-mode-hint" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Bolsillo Vertical Máximo (BVM · normal 2 a 8 cm).</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="inline-flex rounded-xl glass-seg p-0.5 text-[11px]">
+                  <button type="button" data-lamode="bvm" class="la-mode-btn seg-item min-h-[32px] px-2.5 py-1 rounded-lg font-bold">BVM</button>
+                  <button type="button" data-lamode="ila" class="la-mode-btn seg-item min-h-[32px] px-2.5 py-1 rounded-lg font-bold">ILA</button>
+                </div>
+                <span id="badge-la" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0">—</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input id="input-la-bvm" type="number" inputmode="decimal" step="0.1" placeholder="BVM ej. 4.5"
+                  class="w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-bold tabular" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">cm</span>
+              </div>
+              <button type="button" id="btn-la-adecuado" data-active="false"
+                class="guide-btn h-11 px-4 rounded-2xl text-xs font-bold shrink-0">
+                Adecuado
+              </button>
+            </div>
+            <div id="la-alert-box" class="hidden text-xs font-semibold rounded-2xl px-3.5 py-2.5 leading-relaxed"></div>
+
+            <!-- Presentación fetal opcional (si no se elige, queda libre en la HC) -->
+            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Presentación (opcional)</span>
+                <span class="text-[10px] text-zinc-400">Vacío = completar a mano en HC</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-pres="CEFÁLICA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Cefálica</button>
+                <button type="button" data-pres="PODÁLICA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Podálica</button>
+                <button type="button" data-pres="TRANSVERSA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Transversa</button>
+              </div>
+            </div>
+
+            <!-- Vitalidad / LCF (opcional) -->
+            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Vitalidad / LCF (opcional)</span>
+                <span id="badge-lcf" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0">—</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <input id="input-lcf-bpm" type="number" inputmode="numeric" enterkeyhint="done" placeholder="ej. 142"
+                    class="w-full h-11 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-bold tabular" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">lpm</span>
+                </div>
+                <button type="button" id="btn-lcf-pos" data-active="false"
+                  class="guide-btn h-11 px-4 rounded-2xl text-xs font-bold shrink-0">
+                  LCF (+)
+                </button>
+              </div>
+              <div id="lcf-alert-box" class="hidden text-xs font-semibold rounded-2xl px-3.5 py-2.5 leading-relaxed"></div>
+            </div>
+
+            <!-- Placenta (opcional) -->
+            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Placenta (opcional)</span>
+                <span class="text-[10px] text-zinc-400">Opcional en HC</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-plac="ANTERIOR" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Anterior</button>
+                <button type="button" data-plac="POSTERIOR" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Posterior</button>
+                <button type="button" data-plac="FÚNDICA" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Fúndica</button>
+                <button type="button" data-plac="PREVIA" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Previa</button>
+              </div>
+              <div id="placenta-alert-box" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+                ALERTA PLACENTA PREVIA: evitar tacto vaginal (especuloscopía cuidadosa si sangrado). Reevaluar inserción placentaria por eco a las 32 semanas y pautas de alarma.
               </div>
             </div>
           </div>
@@ -920,6 +1107,21 @@
               </div>
             </div>
 
+            <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] items-end">
+              <div>
+                <label for="pe-peso" class="block text-[11px] font-semibold text-zinc-500 mb-1">Peso (kg · opc)</label>
+                <input id="pe-peso" type="number" inputmode="decimal" step="0.1" placeholder="72" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />
+              </div>
+              <div>
+                <label for="pe-talla" class="block text-[11px] font-semibold text-zinc-500 mb-1">Talla (cm / m)</label>
+                <input id="pe-talla" type="number" inputmode="decimal" step="0.01" placeholder="165" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />
+              </div>
+              <div class="rounded-xl glass-inset h-10 px-3 flex items-center justify-between text-xs">
+                <span class="font-semibold text-zinc-400">IMC</span>
+                <span id="pe-imc-out" class="font-extrabold tabular text-zinc-700 dark:text-zinc-200">—</span>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-zinc-200/70 dark:border-white/[0.07]">
               <div>
                 <label for="pe-tas" class="block text-[11px] font-semibold text-zinc-500 mb-1">TAS (mmHg)</label>
@@ -970,7 +1172,10 @@
 
       <!-- Pauta de seguimiento según Corionicidad + Amnionicidad -->
       <div id="tw-conduct-banner" class="glass-card rounded-3xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-        <span id="tw-type-badge" class="px-3 py-1 rounded-xl font-extrabold bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 w-fit">MC-BA (Monocorial Biamniótico)</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="tw-type-badge" class="px-3 py-1 rounded-xl font-extrabold bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 w-fit">MC-BA (Monocorial Biamniótico)</span>
+          <span id="tw-next-ctrl" data-tone="info" class="tone-badge px-2.5 py-1 rounded-xl text-[11px] font-bold"></span>
+        </div>
         <span id="tw-type-plan" class="font-medium text-zinc-600 dark:text-zinc-300">Control ecográfico cada 14 días desde sem 16 (BVM, vejigas, VPS-ACM, biometría). Finalización electiva: 36–37 sem.</span>
       </div>
 
@@ -1019,6 +1224,21 @@
           </div>
 
           <div id="mg-scheme" class="rounded-2xl glass-inset p-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-200 space-y-1.5"></div>
+
+          <!-- Mini-conversor de goteo MgSO4 (20 g en 500 ml = 40 mg/ml) -->
+          <div class="rounded-2xl glass-inset p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Goteo mantenimiento (20g / 500ml)</span>
+              <div class="inline-flex rounded-xl glass-seg p-0.5 text-xs">
+                <button type="button" data-mgdose="1" class="mg-dose-btn seg-item min-h-[34px] px-2.5 py-1 rounded-lg font-bold">1 g/h</button>
+                <button type="button" data-mgdose="1.5" class="mg-dose-btn seg-item min-h-[34px] px-2.5 py-1 rounded-lg font-bold">1.5 g/h</button>
+                <button type="button" data-mgdose="2" class="mg-dose-btn seg-item min-h-[34px] px-2.5 py-1 rounded-lg font-bold">2 g/h</button>
+              </div>
+            </div>
+            <div id="mg-drip-out" class="text-xs font-extrabold tabular text-sky-700 dark:text-sky-300">
+              BIC: 25 ml/h · Macrogotero: 8 gotas/min
+            </div>
+          </div>
 
           <div class="space-y-2">
             <span class="block text-[11px] font-semibold text-zinc-400">Control horario de toxicidad (marcar si aparece):</span>
@@ -1131,10 +1351,11 @@
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Evolución HC &amp; Pase</h1>
           <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Solo incluye los datos cargados. Cero relleno ni campos vacíos.</p>
         </div>
-        <div class="inline-flex rounded-xl glass-seg p-1 text-xs">
-          <button type="button" data-profile="hc" class="prof-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Evolución HC</button>
-          <button type="button" data-profile="pase" class="prof-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Pase viñetas</button>
-          <button type="button" data-profile="wa" class="prof-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">WhatsApp</button>
+        <div class="inline-flex flex-wrap rounded-xl glass-seg p-1 text-xs">
+          <button type="button" data-profile="hc" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">Evolución HC</button>
+          <button type="button" data-profile="eco" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">Eco obstétrica</button>
+          <button type="button" data-profile="pase" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">Pase viñetas</button>
+          <button type="button" data-profile="wa" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">WhatsApp</button>
         </div>
       </div>
 
@@ -1145,10 +1366,13 @@
             class="w-full rounded-2xl glass-inset p-4 text-sm font-mono leading-relaxed text-zinc-800 dark:text-zinc-100 focus:outline-none resize-none"></textarea>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" id="btn-copy-hc" class="h-11 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-bold shadow-sm transition">
+            <button type="button" id="btn-copy-hc" class="h-11 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-bold shadow-sm">
               Copiar texto
             </button>
-            <button type="button" id="btn-print-pdf" class="h-11 px-4 rounded-xl glass-card text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 text-xs font-bold transition">
+            <button type="button" id="btn-share-wa" class="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+              WhatsApp
+            </button>
+            <button type="button" id="btn-print-pdf" class="h-11 px-4 rounded-xl glass-card text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 text-xs font-bold">
               Imprimir / PDF
             </button>
           </div>
@@ -1185,23 +1409,28 @@
   <nav id="mobile-bottom-nav" aria-label="Navegación principal móvil"
     class="md:hidden fixed bottom-0 inset-x-0 z-40 px-2 pt-1 safe-pb pointer-events-none">
     <div class="pointer-events-auto max-w-md mx-auto glass-bar border rounded-2xl shadow-xl shadow-zinc-900/10 dark:shadow-black/50 p-1 grid grid-cols-6 gap-0.5">
-      <button type="button" data-tab="datacion" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+      <button type="button" data-tab="datacion" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+        <span class="tab-dot absolute top-1.5 right-2"></span>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         <span class="text-[10px] font-bold leading-none">EG</span>
       </button>
-      <button type="button" data-tab="biometria" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+      <button type="button" data-tab="biometria" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+        <span class="tab-dot absolute top-1.5 right-2"></span>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
         <span class="text-[10px] font-bold leading-none">PFE</span>
       </button>
-      <button type="button" data-tab="doppler" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+      <button type="button" data-tab="doppler" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+        <span class="tab-dot absolute top-1.5 right-2"></span>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
         <span class="text-[10px] font-bold leading-none">Doppler</span>
       </button>
-      <button type="button" data-tab="gemelares" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+      <button type="button" data-tab="gemelares" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+        <span class="tab-dot absolute top-1.5 right-2"></span>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span class="text-[10px] font-bold leading-none">Gemelar</span>
       </button>
-      <button type="button" data-tab="guardia" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+      <button type="button" data-tab="guardia" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
+        <span class="tab-dot absolute top-1.5 right-2"></span>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span class="text-[10px] font-bold leading-none">Guardia</span>
       </button>
@@ -1243,10 +1472,19 @@
         </div>
       </div>
 
+      <div class="rounded-2xl glass-inset p-3 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+        <strong class="text-zinc-900 dark:text-white">Modo offline (sin señal en guardia):</strong> descargá <code class="font-mono font-bold">sw.js</code> y subilo a la misma carpeta de GitHub Pages que <code class="font-mono font-bold">index.html</code>. La app lo registra sola y queda cacheada.
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button type="button" onclick="downloadLogoPNG()" class="h-10 px-3.5 rounded-xl glass-inset hover:bg-zinc-200/70 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition">
-          Descargar logo (PNG)
-        </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="downloadLogoPNG()" class="h-10 px-3 rounded-xl glass-inset hover:bg-zinc-200/70 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 text-xs font-bold">
+            Logo PNG
+          </button>
+          <button type="button" onclick="downloadOfflineSW()" class="h-10 px-3 rounded-xl glass-inset hover:bg-zinc-200/70 dark:hover:bg-white/10 text-sky-700 dark:text-sky-300 text-xs font-bold">
+            Descargar sw.js
+          </button>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" id="btn-native-install" class="hidden h-10 px-4 rounded-xl bg-[#00a9bc] text-white text-xs font-bold">Instalar ahora</button>
           <button type="button" onclick="closeInstallModal()" class="h-10 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold">Listo</button>
@@ -1321,6 +1559,12 @@
       efwPct: null,
       efwClass: null,
       bio: { dbp: null, cc: null, ca: null, lf: null },
+      la: { mode: 'bvm', bvm: null, adecuado: false, status: '', alert: '' },
+      caPct: null,
+      presentacion: '',
+      nextControl: '',
+      lcf: { bpm: null, positivo: false, status: '' },
+      placenta: '',
       prevVisits: [],
       maxDrop: 0,
       doppler: {},
@@ -1332,6 +1576,8 @@
       amnion: 'bi',
       twins: { disc: null, quintero: null, gratacos: null, taps: null, hasData: false, A: null, B: null },
       mgMode: 'pe',
+      mgDose: 1,
+      isoDose: 100,
       bishop: 0,
       cervix: null,
       activeGuide: 'sgb',
@@ -1448,7 +1694,52 @@
         const btnNat = document.getElementById('btn-native-install');
         if (btnNat) btnNat.classList.remove('hidden');
       });
+
+      // Registro automático de Service Worker para caché offline (cuando está alojada en HTTPS / GitHub Pages)
+      if ('serviceWorker' in navigator && window.location && /^https?:$/i.test(window.location.protocol)) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     }
+
+    window.downloadOfflineSW = function() {
+      const swCode = [
+        "const CACHE_NAME = 'bocalandro-fetal-v10';",
+        "const CORE_URLS = ['./', './index.html', 'https://cdn.tailwindcss.com'];",
+        "self.addEventListener('install', event => {",
+        "  self.skipWaiting();",
+        "  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_URLS).catch(() => {})));",
+        "});",
+        "self.addEventListener('activate', event => {",
+        "  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));",
+        "});",
+        "self.addEventListener('fetch', event => {",
+        "  if (event.request.method !== 'GET') return;",
+        "  event.respondWith(",
+        "    fetch(event.request).then(res => {",
+        "      if (res && (res.status === 200 || res.type === 'opaque')) {",
+        "        const clone = res.clone();",
+        "        caches.open(CACHE_NAME).then(c => c.put(event.request, clone)).catch(() => {});",
+        "      }",
+        "      return res;",
+        "    }).catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))",
+        "  );",
+        "});"
+      ].join('\n');
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = 'sw.js';
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('sw.js descargado · Subilo junto a index.html');
+      } catch (e) {
+        showToast('No se pudo descargar sw.js');
+      }
+    };
 
     window.downloadLogoPNG = function() {
       try {
@@ -1512,11 +1803,30 @@
       return digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
     }
 
-    // Si al salir del campo el usuario escribió 6 dígitos (DD/MM/AA), completa el siglo (20AA)
-    function expandShortYear(str) {
-      const m = String(str || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
-      if (!m) return str;
-      return m[1] + '/' + m[2] + '/20' + m[3];
+    // Completa automáticamente DD/MM (4 dígitos) o DD/MM/AA (6 dígitos) con inferencia clínica de año
+    function expandShortYear(str, fieldId) {
+      const s = String(str || '').trim();
+      const m6 = s.match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
+      if (m6) return m6[1] + '/' + m6[2] + '/20' + m6[3];
+
+      const m4 = s.match(/^(\d{2})\/(\d{2})$/);
+      if (!m4) return str;
+      const day = parseInt(m4[1], 10);
+      const month = parseInt(m4[2], 10);
+      if (month < 1 || month > 12 || day < 1 || day > 31) return str;
+
+      const ref = parseDateFlexible(document.getElementById('input-ref-date') ? document.getElementById('input-ref-date').value : '') || new Date();
+      let yr = ref.getFullYear();
+      const candidate = new Date(yr, month - 1, day, 12, 0, 0);
+
+      if (fieldId === 'input-fpp') {
+        // FPP suele ser futura (o hasta 30 días pasada si ya está en término/postérmino)
+        if (diffDays(candidate, ref) < -30) yr += 1;
+      } else if (fieldId !== 'input-ref-date') {
+        // FUM, Eco 1T y controles previos son fechas pasadas o actuales
+        if (diffDays(candidate, ref) > 3) yr -= 1;
+      }
+      return m4[1] + '/' + m4[2] + '/' + yr;
     }
 
     // Parsea tanto DD/MM/AAAA (numérico) como YYYY-MM-DD (calendario nativo) con validación real
@@ -1865,6 +2175,62 @@
       }
     }
 
+    window.nudgeEG = function(deltaDays) {
+      triggerHaptic(6);
+      const nextDays = Math.max(0, Math.min(43 * 7, (state.gaDays || 0) + deltaDays));
+      document.getElementById('quick-eg-w').value = Math.floor(nextDays / 7);
+      document.getElementById('quick-eg-d').value = nextDays % 7;
+      state.gaSourceMode = 'manual';
+      recalcAll();
+    };
+
+    function computeTimeMachine() {
+      const mBox = document.getElementById('milestones-box');
+      const tmEgOut = document.getElementById('tm-eg-out');
+      const tmDateOut = document.getElementById('tm-date-out');
+      const refDate = parseDateFlexible(document.getElementById('input-ref-date').value) || new Date();
+
+      if (state.gaDays <= 0) {
+        if (mBox) setText(mBox, 'Cargá una EG arriba para ver las fechas clave y usar el Time Machine.');
+        setText(tmEgOut, '—');
+        setText(tmDateOut, '—');
+        return;
+      }
+
+      const fumBase = addDays(refDate, -state.gaDays);
+      if (mBox) {
+        const items = [34, 37, 39, 40].map(w => '<strong>' + w + '.0s:</strong> ' + formatDateAR(addDays(fumBase, w * 7)));
+        setHTML(mBox, items.join(' &nbsp;·&nbsp; '));
+      }
+
+      // Fecha -> EG
+      const tmDateVal = parseDateFlexible(document.getElementById('tm-date').value);
+      if (tmDateVal) {
+        const dAt = diffDays(tmDateVal, fumBase);
+        if (dAt >= 0 && dAt <= 320) setText(tmEgOut, 'EG ' + fmtGA(dAt) + ' sem');
+        else setText(tmEgOut, 'Fuera de rango');
+      } else {
+        setText(tmEgOut, '—');
+      }
+
+      // EG objetivo -> Fecha
+      const tmW = parseInt(document.getElementById('tm-w').value, 10);
+      const tmD = parseInt(document.getElementById('tm-d').value || '0', 10);
+      if (!isNaN(tmW) && tmW >= 0 && tmW <= 43) {
+        const targetDays = tmW * 7 + Math.max(0, Math.min(6, isNaN(tmD) ? 0 : tmD));
+        setText(tmDateOut, formatDateAR(addDays(fumBase, targetDays)));
+      } else {
+        setText(tmDateOut, '—');
+      }
+    }
+
+    function hadlockACPct(caMM, gaW) {
+      const w = Math.max(14, Math.min(42, gaW));
+      const meanCm = -13.3 + 1.61 * w - 0.00998 * w * w;
+      const sdCm = Math.max(0.9, meanCm * 0.055);
+      return normalCDF(((caMM / 10) - meanCm) / sdCm);
+    }
+
     // =========================================================================
     // 4. MÓDULO PFE MANUAL, BIOMETRÍA OPCIONAL (HADLOCK) Y VELOCIDAD
     // =========================================================================
@@ -1921,6 +2287,20 @@
       } else {
         formulaEl.textContent = 'Hadlock 4 (DBP+CC+CA+LF) · auto cm→mm';
         hintEl.textContent = 'Percentilo calculado para la EG actual de la barra superior.';
+      }
+
+      // Percentilo aislado de CA (Hadlock 1984)
+      const caRow = document.getElementById('bio-ca-pct-row');
+      const caBadge = document.getElementById('badge-ca-pct');
+      if (ca && state.gaDays >= 14 * 7) {
+        const caP = hadlockACPct(ca, state.gaDays / 7);
+        state.caPct = caP;
+        const caLbl = 'p' + (caP < 1 ? '<1' : caP > 99 ? '>99' : Math.round(caP)) + (caP < 3 ? ' (<p3)' : caP < 10 ? ' (<p10)' : caP > 90 ? ' (>p90)' : '');
+        setBadge(caBadge, caLbl, caP < 3 ? 'danger' : caP < 10 ? 'warn' : caP > 90 ? 'info' : 'ok');
+        if (caRow) caRow.classList.remove('hidden');
+      } else {
+        state.caPct = null;
+        if (caRow) caRow.classList.add('hidden');
       }
 
       const efwVal = parseFloat(manualInput.value);
@@ -2021,6 +2401,142 @@
             : 'Completá fecha y PFE';
         }
       });
+
+      // Líquido Amniótico (BVM o ILA o Adecuado directo)
+      const laMode = (state.la && state.la.mode) || 'bvm';
+      document.querySelectorAll('.la-mode-btn').forEach(b => {
+        setAttr(b, 'data-active', b.dataset.lamode === laMode ? 'true' : 'false');
+      });
+      const laHint = document.getElementById('la-mode-hint');
+      const laInp = document.getElementById('input-la-bvm');
+      if (laHint) setText(laHint, laMode === 'ila' ? 'Índice de Líquido Amniótico (ILA · normal 5 a 24 cm).' : 'Bolsillo Vertical Máximo (BVM · normal 2 a 8 cm).');
+      if (laInp) laInp.placeholder = laMode === 'ila' ? 'ILA ej. 14' : 'BVM ej. 4.5';
+
+      const bvmRaw = parseFloat(laInp.value);
+      const badgeLa = document.getElementById('badge-la');
+      const alertLa = document.getElementById('la-alert-box');
+      const btnLaAd = document.getElementById('btn-la-adecuado');
+
+      if (!isNaN(bvmRaw) && bvmRaw >= 0 && bvmRaw <= 60) {
+        state.la.adecuado = false;
+        setAttr(btnLaAd, 'data-active', 'false');
+        let status = '';
+        let alertTxt = '';
+        let tone = 'ok';
+
+        if (laMode === 'ila') {
+          if (bvmRaw < 5) {
+            status = 'Oligoamnios (<5 cm)';
+            tone = 'danger';
+            alertTxt = 'ALERTA OLIGOAMNIOS (ILA < 5 cm): descartar RPM (especuloscopía), evaluar Doppler/RCIU, patología renal fetal o embarazo prolongado.';
+          } else if (bvmRaw <= 24) {
+            status = 'Normal (5–24 cm)';
+            tone = 'ok';
+          } else if (bvmRaw < 30) {
+            status = 'Polihidramnios leve (25–29.9 cm)';
+            tone = 'warn';
+            alertTxt = 'POLIHIDRAMNIOS LEVE (ILA > 24 cm): descartar diabetes gestacional (PTOG), macrosomía fetal y revisar anatomía.';
+          } else if (bvmRaw < 35) {
+            status = 'Polihidramnios moderado (30–34.9 cm)';
+            tone = 'danger';
+            alertTxt = 'ALERTA POLIHIDRAMNIOS MODERADO (ILA 30–34.9 cm): descartar DBT, malformación GI/SNC, infecciones o hidrops. Control estrecho (riesgo APP/RPM).';
+          } else {
+            status = 'Polihidramnios severo (≥35 cm)';
+            tone = 'danger';
+            alertTxt = 'ALERTA POLIHIDRAMNIOS SEVERO (ILA ≥ 35 cm): alto riesgo de malformación fetal, disnea materna, APP y procidencia de cordón.';
+          }
+        } else {
+          if (bvmRaw < 2) {
+            status = 'Oligoamnios (<2 cm)';
+            tone = 'danger';
+            alertTxt = 'ALERTA OLIGOAMNIOS (BVM < 2 cm): descartar RPM (especuloscopía), evaluar Doppler/RCIU, patología renal fetal o embarazo prolongado.';
+          } else if (bvmRaw <= 8) {
+            status = 'Normal (2–8 cm)';
+            tone = 'ok';
+          } else if (bvmRaw < 12) {
+            status = 'Polihidramnios leve (8–11.9 cm)';
+            tone = 'warn';
+            alertTxt = 'POLIHIDRAMNIOS LEVE (BVM > 8 cm): descartar diabetes gestacional (PTOG), macrosomía fetal y revisar anatomía.';
+          } else if (bvmRaw < 16) {
+            status = 'Polihidramnios moderado (12–15.9 cm)';
+            tone = 'danger';
+            alertTxt = 'ALERTA POLIHIDRAMNIOS MODERADO (12–15.9 cm): descartar DBT, malformación gastrointestinal/SNC, infecciones o hidrops. Control estrecho (riesgo APP/RPM).';
+          } else {
+            status = 'Polihidramnios severo (≥16 cm)';
+            tone = 'danger';
+            alertTxt = 'ALERTA POLIHIDRAMNIOS SEVERO (≥ 16 cm): alto riesgo de malformación fetal, disnea materna, APP y procidencia de cordón. Evaluar derivación/amniorreducción.';
+          }
+        }
+        state.la = { mode: laMode, bvm: bvmRaw, adecuado: false, status, alert: alertTxt };
+        setBadge(badgeLa, status, tone);
+        if (alertTxt) {
+          alertLa.textContent = alertTxt;
+          alertLa.className = tone === 'danger'
+            ? 'text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed'
+            : 'text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed';
+          alertLa.classList.remove('hidden');
+        } else {
+          alertLa.classList.add('hidden');
+        }
+      } else if (state.la && state.la.adecuado) {
+        state.la = { mode: laMode, bvm: null, adecuado: true, status: 'Adecuado', alert: '' };
+        setAttr(btnLaAd, 'data-active', 'true');
+        setBadge(badgeLa, 'Adecuado', 'ok');
+        if (alertLa) alertLa.classList.add('hidden');
+      } else {
+        state.la = { mode: laMode, bvm: null, adecuado: false, status: '', alert: '' };
+        setAttr(btnLaAd, 'data-active', 'false');
+        setBadge(badgeLa, '—', 'neutral');
+        if (alertLa) alertLa.classList.add('hidden');
+      }
+
+      // Vitalidad / LCF (opcional)
+      const lcfRaw = parseInt(document.getElementById('input-lcf-bpm').value, 10);
+      const badgeLcf = document.getElementById('badge-lcf');
+      const alertLcf = document.getElementById('lcf-alert-box');
+      const btnLcfPos = document.getElementById('btn-lcf-pos');
+
+      if (!isNaN(lcfRaw) && lcfRaw >= 40 && lcfRaw <= 240) {
+        state.lcf.positivo = false;
+        setAttr(btnLcfPos, 'data-active', 'false');
+        let lcfStatus = 'Normal (' + lcfRaw + ' lpm)';
+        let lcfTone = 'ok';
+        let lcfAlert = '';
+        if (lcfRaw < 110) {
+          lcfStatus = 'Bradicardia (' + lcfRaw + ' lpm)';
+          lcfTone = 'danger';
+          lcfAlert = 'ALERTA BRADICARDIA FETAL (<110 lpm): descartar compresión funicular/hipoxia/DPPNI. Decúbito lateral izquierdo, evaluar CTG y conducta inmediata.';
+        } else if (lcfRaw > 160) {
+          lcfStatus = 'Taquicardia (' + lcfRaw + ' lpm)';
+          lcfTone = 'warn';
+          lcfAlert = 'ALERTA TAQUICARDIA FETAL (>160 lpm): descartar fiebre materna/corioamnionitis, deshidratación, fármacos (betamiméticos) o arritmia fetal.';
+        }
+        state.lcf = { bpm: lcfRaw, positivo: false, status: lcfStatus };
+        setBadge(badgeLcf, lcfStatus, lcfTone);
+        if (lcfAlert) {
+          alertLcf.textContent = lcfAlert;
+          alertLcf.className = lcfTone === 'danger'
+            ? 'text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed'
+            : 'text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed';
+          alertLcf.classList.remove('hidden');
+        } else {
+          alertLcf.classList.add('hidden');
+        }
+      } else if (state.lcf && state.lcf.positivo) {
+        state.lcf = { bpm: null, positivo: true, status: 'LCF (+)' };
+        setAttr(btnLcfPos, 'data-active', 'true');
+        setBadge(badgeLcf, 'LCF (+)', 'ok');
+        if (alertLcf) alertLcf.classList.add('hidden');
+      } else {
+        state.lcf = { bpm: null, positivo: false, status: '' };
+        setAttr(btnLcfPos, 'data-active', 'false');
+        setBadge(badgeLcf, '—', 'neutral');
+        if (alertLcf) alertLcf.classList.add('hidden');
+      }
+
+      // Placenta (opcional)
+      const placAlert = document.getElementById('placenta-alert-box');
+      if (placAlert) placAlert.classList.toggle('hidden', state.placenta !== 'PREVIA');
 
       if (state.activeTab === 'biometria') drawGrowthCurve(validPoints);
     }
@@ -2390,7 +2906,7 @@
         conduct = isFASGO
           ? 'FASGO II: Vigilancia c/48–72 h (Doppler + NST). MPF y neuroprofilaxis según EG. Cesárea electiva a las 34 semanas.'
           : 'BCNatal II: Seguimiento cada 2–3 días. Finalización por cesárea electiva a las 34 semanas.';
-      } else if ((state.efwPct !== null && state.efwPct < 3) || (state.efwPct !== null && state.efwPct < 10 && dopAlteredI) || (state.maxDrop > 50 && dopAlteredI)) {
+      } else if ((state.efwPct !== null && state.efwPct < 3) || (state.caPct !== null && state.caPct < 3) || ((state.efwPct !== null && state.efwPct < 10 || state.caPct !== null && state.caPct < 10) && dopAlteredI) || (state.maxDrop > 50 && dopAlteredI)) {
         stage = 'RCIU Estadio I';
         tone = 'warn';
         conduct = isFASGO
@@ -2423,11 +2939,35 @@
       if (dop.mom !== null && dop.mom >= 1.5) flags.push('VPS-ACM ≥1.5 MoM (Anemia)');
       if (state.maxDrop > 50) flags.push('Caída >50p');
 
+      // Fecha automática de próximo control según estadio RCIU / PEG
+      const refDateDop = parseDateFlexible(document.getElementById('input-ref-date').value) || new Date();
+      let nextCtrl = '';
+      if (stage === 'RCIU Estadio IV') {
+        nextCtrl = 'Control 12–24 h (internación · ' + formatDateAR(addDays(refDateDop, 1)) + ')';
+      } else if (stage === 'RCIU Estadio III') {
+        nextCtrl = 'Próx. control (24–48 h): ' + formatDateAR(addDays(refDateDop, 1)) + ' – ' + formatDateAR(addDays(refDateDop, 2));
+      } else if (stage === 'RCIU Estadio II') {
+        nextCtrl = 'Próx. control (48–72 h): ' + formatDateAR(addDays(refDateDop, 2)) + ' – ' + formatDateAR(addDays(refDateDop, 3));
+      } else if (stage === 'RCIU Estadio I' || stage === 'Doppler alterado (PFE ≥ p10)') {
+        nextCtrl = 'Próx. control (7d): ' + formatDateAR(addDays(refDateDop, 7));
+      } else if (stage === 'PEG (Pequeño para EG)') {
+        nextCtrl = 'Próx. control (14d): ' + formatDateAR(addDays(refDateDop, 14));
+      }
+
       state.rciuStage = stage;
       state.rciuConduct = conduct;
+      state.nextControl = nextCtrl;
       setBadge(stageBadge, stage || 'Pendiente de datos', tone);
-      conductEl.textContent = conduct;
-      flagsEl.innerHTML = flags.map(f => '<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25">' + f + '</span>').join('');
+      setText(conductEl, conduct);
+
+      const chipHTML = [];
+      if (nextCtrl) {
+        chipHTML.push('<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25">' + nextCtrl + '</span>');
+      }
+      flags.forEach(f => {
+        chipHTML.push('<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25">' + f + '</span>');
+      });
+      setHTML(flagsEl, chipHTML.join(''));
 
       // Ratio sFlt-1 / PlGF
       const sflt1 = parseFloat(document.getElementById('input-sflt1').value);
@@ -2464,7 +3004,28 @@
       computePE1T(dop.utaMean);
     }
 
+    function updatePEIMC(autoTick) {
+      const p = parseFloat(document.getElementById('pe-peso').value);
+      const tRaw = parseFloat(document.getElementById('pe-talla').value);
+      const out = document.getElementById('pe-imc-out');
+      if (!isNaN(p) && p > 25 && p < 250 && !isNaN(tRaw) && tRaw > 0) {
+        const tM = tRaw > 3 ? tRaw / 100 : tRaw;
+        if (tM >= 1.1 && tM <= 2.2) {
+          const imc = p / (tM * tM);
+          setText(out, imc.toFixed(1));
+          if (autoTick) {
+            const imcChk = document.querySelector('.pe-mod[value="IMC ≥30"]');
+            if (imcChk) imcChk.checked = imc >= 30;
+          }
+          return imc;
+        }
+      }
+      setText(out, '—');
+      return null;
+    }
+
     function computePE1T(dopUtaMean) {
+      updatePEIMC(false);
       const maj = Array.from(document.querySelectorAll('.pe-maj:checked')).map(c => c.value);
       const mod = Array.from(document.querySelectorAll('.pe-mod:checked')).map(c => c.value);
       const tas = parseFloat(document.getElementById('pe-tas').value);
@@ -2531,15 +3092,15 @@
           '<div class="grid grid-cols-2 gap-3">' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">PFE (g)</label>' +
-              '<input id="tw-' + id + '-efw" type="number" inputmode="numeric" placeholder="1400" oninput="computeTwins(); buildHCText();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
+              '<input id="tw-' + id + '-efw" type="number" inputmode="numeric" placeholder="1400" oninput="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">BVM líquido (cm)</label>' +
-              '<input id="tw-' + id + '-bvm" type="number" inputmode="decimal" step="0.1" placeholder="4.5" oninput="computeTwins(); buildHCText();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
+              '<input id="tw-' + id + '-bvm" type="number" inputmode="decimal" step="0.1" placeholder="4.5" oninput="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">Vejiga</label>' +
-              '<select id="tw-' + id + '-blad" onchange="computeTwins(); buildHCText();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
+              '<select id="tw-' + id + '-blad" onchange="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
                 '<option value="visible">Visible normal</option>' +
                 '<option value="grande">Distendida</option>' +
                 '<option value="ausente">No visible</option>' +
@@ -2547,7 +3108,7 @@
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">Flujo AU</label>' +
-              '<select id="tw-' + id + '-au" onchange="computeTwins(); buildHCText();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
+              '<select id="tw-' + id + '-au" onchange="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
                 '<option value="normal">Positivo normal</option>' +
                 '<option value="intermitente">FDFA/R intermitente</option>' +
                 '<option value="ausente">Ausente/Reverso persist.</option>' +
@@ -2555,11 +3116,11 @@
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">VPS-ACM (cm/s)</label>' +
-              '<input id="tw-' + id + '-psv" type="number" inputmode="decimal" step="0.1" placeholder="38" oninput="computeTwins(); buildHCText();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
+              '<input id="tw-' + id + '-psv" type="number" inputmode="decimal" step="0.1" placeholder="38" oninput="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">DV / Hidrops</label>' +
-              '<select id="tw-' + id + '-crit" onchange="computeTwins(); buildHCText();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
+              '<select id="tw-' + id + '-crit" onchange="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
                 '<option value="normal">DV normal · Sin hidrops</option>' +
                 '<option value="dv">DV patológico</option>' +
                 '<option value="hidrops">Hidrops fetal</option>' +
@@ -2587,15 +3148,20 @@
 
       const badge = document.getElementById('tw-type-badge');
       const plan = document.getElementById('tw-type-plan');
+      const refDateTw = parseDateFlexible(document.getElementById('input-ref-date').value) || new Date();
+      const twNextEl = document.getElementById('tw-next-ctrl');
       if (state.chorio === 'mono' && state.amnion === 'mono') {
-        badge.textContent = 'MC-MA (Monocorial Monoamniótico)';
-        plan.textContent = 'Alto riesgo de entrelazamiento de cordón. Control intensivo y cesárea programada a las 32–34 sem previa MPF.';
+        setText(badge, 'MC-MA (Monocorial Monoamniótico)');
+        setText(plan, 'Alto riesgo de entrelazamiento de cordón. Control intensivo y cesárea programada a las 32–34 sem previa MPF.');
+        if (twNextEl) setText(twNextEl, 'Próx. control (7d): ' + formatDateAR(addDays(refDateTw, 7)));
       } else if (state.chorio === 'mono') {
-        badge.textContent = 'MC-BA (Monocorial Biamniótico)';
-        plan.textContent = 'Control ecográfico cada 14 días desde sem 16 (BVM, vejigas, VPS-ACM, biometría). Finalización electiva: 36–37 sem.';
+        setText(badge, 'MC-BA (Monocorial Biamniótico)');
+        setText(plan, 'Control ecográfico cada 14 días desde sem 16 (BVM, vejigas, VPS-ACM, biometría). Finalización electiva: 36–37 sem.');
+        if (twNextEl) setText(twNextEl, 'Próx. control (14d): ' + formatDateAR(addDays(refDateTw, 14)));
       } else {
-        badge.textContent = 'BC-BA (Bicorial Biamniótico)';
-        plan.textContent = 'Control de crecimiento cada 4 semanas desde sem 20. Sin riesgo de STFF ni TAPS. Finalización electiva: 37–38 sem.';
+        setText(badge, 'BC-BA (Bicorial Biamniótico)');
+        setText(plan, 'Control de crecimiento cada 4 semanas desde sem 20. Sin riesgo de STFF ni TAPS. Finalización electiva: 37–38 sem.');
+        if (twNextEl) setText(twNextEl, 'Próx. control (4 sem): ' + formatDateAR(addDays(refDateTw, 28)));
       }
     }
 
@@ -2735,6 +3301,85 @@
     // =========================================================================
     // 7. MÓDULO GUARDIA Y SALA DE PARTOS (CONSENSO ARGENTINA / SARDÁ / FASGO)
     // =========================================================================
+    // =========================================================================
+    // 7B. PANTALLA SIEMPRE ENCENDIDA (WAKE LOCK) + CONVERSOR DE GOTEO + DOTS
+    // =========================================================================
+    let _wakeLockSentinel = null;
+    let _wakeLockWanted = false;
+
+    async function toggleWakeLock() {
+      const btn = document.getElementById('btn-wakelock');
+      if (!('wakeLock' in navigator)) {
+        showToast('Tu navegador no soporta pantalla siempre encendida');
+        return;
+      }
+      if (_wakeLockWanted) {
+        _wakeLockWanted = false;
+        try { if (_wakeLockSentinel) await _wakeLockSentinel.release(); } catch (e) {}
+        _wakeLockSentinel = null;
+        setAttr(btn, 'data-active', 'false');
+        showToast('Bloqueo de pantalla normal');
+        return;
+      }
+      try {
+        _wakeLockSentinel = await navigator.wakeLock.request('screen');
+        _wakeLockWanted = true;
+        setAttr(btn, 'data-active', 'true');
+        showToast('Pantalla siempre encendida activada');
+        _wakeLockSentinel.addEventListener('release', () => {
+          if (!_wakeLockWanted) setAttr(btn, 'data-active', 'false');
+        });
+      } catch (e) {
+        showToast('No se pudo activar pantalla encendida');
+      }
+    }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && _wakeLockWanted && 'wakeLock' in navigator) {
+        try {
+          _wakeLockSentinel = await navigator.wakeLock.request('screen');
+          setAttr(document.getElementById('btn-wakelock'), 'data-active', 'true');
+        } catch (e) {}
+      }
+    });
+
+    function updateMgDrip() {
+      const dose = parseFloat(state.mgDose) || 1;
+      const mlh = dose * 25; // 20g en 500ml = 40mg/ml -> 1g/h = 25ml/h
+      const gtts = Math.round(mlh / 3); // macrogotero 20 gotas/ml -> ml/h ÷ 3
+      document.querySelectorAll('.mg-dose-btn').forEach(b => {
+        setAttr(b, 'data-active', parseFloat(b.dataset.mgdose) === dose ? 'true' : 'false');
+      });
+      setText(document.getElementById('mg-drip-out'), 'BIC: ' + mlh + ' ml/h · Macrogotero: ' + gtts + ' gotas/min');
+    }
+
+    window.setIsoDrip = function(mcgMin) {
+      triggerHaptic(6);
+      state.isoDose = mcgMin;
+      const mlh = Math.round((mcgMin / 200) * 60); // 200 mcg/ml
+      const gtts = Math.round(mlh / 3);
+      document.querySelectorAll('.iso-dose-btn').forEach(b => {
+        setAttr(b, 'data-active', parseInt(b.dataset.isodose, 10) === mcgMin ? 'true' : 'false');
+      });
+      setText(document.getElementById('iso-drip-out'), 'BIC: ' + mlh + ' ml/h · Macrogotero: ' + gtts + ' gotas/min');
+    };
+
+    function updateTabDots() {
+      const d = state.doppler || {};
+      const hasData = {
+        datacion: state.gaDays > 0,
+        biometria: Boolean(state.efw || (state.la && (state.la.bvm !== null || state.la.adecuado)) || state.presentacion || (state.lcf && (state.lcf.bpm !== null || state.lcf.positivo)) || state.placenta),
+        doppler: Boolean(d.auPi !== null || d.acmPi !== null || d.utaMean !== null || d.dvPi !== null || d.auFlow !== 'presente' || d.dvFlow !== 'presente' || d.ctg === 'patologico' || state.plgf.ratio !== null || state.pe1t.evaluated),
+        gemelares: Boolean(state.twins && state.twins.hasData),
+        guardia: Boolean(state.bishop > 0 || state.cervix !== null || Array.from(document.querySelectorAll('.mg-tox')).some(c => c.checked))
+      };
+      Object.keys(hasData).forEach(tab => {
+        document.querySelectorAll('[data-tab="' + tab + '"]').forEach(el => {
+          setAttr(el, 'data-has-data', hasData[tab] ? 'true' : 'false');
+        });
+      });
+    }
+
     function updateMgScheme() {
       document.querySelectorAll('.mg-btn').forEach(b => {
         setAttr(b, 'data-active', b.dataset.mg === state.mgMode ? 'true' : 'false');
@@ -2829,7 +3474,17 @@
               <ul class="list-disc pl-5 mt-1 space-y-1">
                 <li><strong>Nifedipina VO (1° elección):</strong> 10–20 mg carga (repetir c/20 min máx 3 dosis si persiste DU) → 10–20 mg c/6–8 h. Control TA (no usar sublingual ni junto con MgSO₄ por riesgo hipotensión/bloqueo).</li>
                 <li><strong>Indometacina (&lt; 32 sem):</strong> 50–100 mg carga VO/rectal → 25–50 mg c/6 h por máx 48 h (riesgo cierre ductal y oligoamnios ≥32s).</li>
-                <li><strong>Isoxsuprina EV (esquema hospitalario):</strong> Dilución estándar <strong>10 ampollas (100 mg) en 500 ml de Dextrosa 5%</strong> (= 200 mcg/ml). Iniciar a <strong>10 gotas/min (30 ml/h = 100 mcg/min)</strong> y titular de a 5–10 gotas/min c/20–30 min según DU hasta máx <strong>40 gotas/min (120 ml/h = 400 mcg/min)</strong>. Mantener 12–24 h sin DU y descender progresivamente. Control estricto de FC materna (&lt;120 lpm), TA, glucemia y balance hídrico (riesgo EAP). Contraindicada en cardiopatía, DBT descompensada, hipertiroidismo, hemorragia o gemelar con sobrecarga.</li>
+                <li><strong>Isoxsuprina EV (esquema hospitalario · 10 amp = 100 mg en 500 ml Dx5%):</strong>
+                  <div class="mt-1.5 mb-1.5 rounded-xl glass-inset p-2.5 space-y-1.5">
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="setIsoDrip(100)" data-isodose="100" class="iso-dose-btn guide-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold">100 mcg/min</button>
+                      <button type="button" onclick="setIsoDrip(200)" data-isodose="200" class="iso-dose-btn guide-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold">200 mcg/min</button>
+                      <button type="button" onclick="setIsoDrip(300)" data-isodose="300" class="iso-dose-btn guide-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold">300 mcg/min</button>
+                      <button type="button" onclick="setIsoDrip(400)" data-isodose="400" class="iso-dose-btn guide-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold">400 (máx)</button>
+                    </div>
+                    <div id="iso-drip-out" class="text-xs font-extrabold tabular text-sky-700 dark:text-sky-300">BIC: 30 ml/h · Macrogotero: 10 gotas/min</div>
+                  </div>
+                   Dilución estándar <strong>10 ampollas (100 mg) en 500 ml de Dextrosa 5%</strong> (= 200 mcg/ml). Iniciar a <strong>10 gotas/min (30 ml/h = 100 mcg/min)</strong> y titular de a 5–10 gotas/min c/20–30 min según DU hasta máx <strong>40 gotas/min (120 ml/h = 400 mcg/min)</strong>. Mantener 12–24 h sin DU y descender progresivamente. Control estricto de FC materna (&lt;120 lpm), TA, glucemia y balance hídrico (riesgo EAP). Contraindicada en cardiopatía, DBT descompensada, hipertiroidismo, hemorragia o gemelar con sobrecarga.</li>
                 <li><strong>Atosiban EV:</strong> Bolo 6.75 mg → 18 mg/h ×3 h → 6 mg/h hasta completar 48 h (útil en cardiopatías/gemelares).</li>
               </ul>
             </li>
@@ -2894,6 +3549,14 @@
       if (g) {
         setHTML(document.getElementById('guardia-guide-content'),
           '<h3 class="text-sm font-extrabold text-zinc-950 dark:text-white mb-2.5">' + g.title + '</h3>' + g.html);
+        if (state.activeGuide === 'app') {
+          const mlh = Math.round(((state.isoDose || 100) / 200) * 60);
+          const gtts = Math.round(mlh / 3);
+          document.querySelectorAll('.iso-dose-btn').forEach(b => {
+            setAttr(b, 'data-active', parseInt(b.dataset.isodose, 10) === (state.isoDose || 100) ? 'true' : 'false');
+          });
+          setText(document.getElementById('iso-drip-out'), 'BIC: ' + mlh + ' ml/h · Macrogotero: ' + gtts + ' gotas/min');
+        }
       }
     }
 
@@ -2904,7 +3567,11 @@
       const lines = [];
       const isPase = state.textProfile === 'pase';
       const isWA = state.textProfile === 'wa';
+      const isEco = state.textProfile === 'eco';
       const pref = isPase ? '• ' : '';
+      if (isEco && (state.gaDays > 0 || state.efw || state.presentacion)) {
+        lines.push('ECOGRAFÍA OBSTÉTRICA · HCB (' + formatDateAR(new Date()) + ')');
+      }
 
       // 1. Edad gestacional (solo si es > 0)
       if (state.gaDays > 0) {
@@ -2926,11 +3593,30 @@
         const bParts = [];
         if (state.bio.dbp) bParts.push('DBP ' + Math.round(state.bio.dbp) + 'mm');
         if (state.bio.cc) bParts.push('CC ' + Math.round(state.bio.cc) + 'mm');
-        if (state.bio.ca) bParts.push('CA ' + Math.round(state.bio.ca) + 'mm');
+        if (state.bio.ca) bParts.push('CA ' + Math.round(state.bio.ca) + 'mm' + (state.caPct !== null ? ' (p' + Math.round(state.caPct) + ')' : ''));
         if (state.bio.lf) bParts.push('LF ' + Math.round(state.bio.lf) + 'mm');
         if (bParts.length > 0) bioLine += ' [' + bParts.join(', ') + ']';
         if (state.maxDrop > 50) bioLine += ' · Alerta caída ' + state.maxDrop + 'p';
         lines.push(pref + bioLine);
+      }
+
+      // 2B. Vitalidad / LCF (opcional)
+      if (state.lcf && state.lcf.bpm !== null) {
+        lines.push(pref + 'LCF: ' + state.lcf.bpm + ' LPM (' + state.lcf.status + ')');
+      } else if (state.lcf && state.lcf.positivo) {
+        lines.push(pref + 'LCF: (+)');
+      }
+
+      // 2C. Líquido Amniótico (LA)
+      if (state.la && state.la.bvm !== null) {
+        lines.push(pref + 'LA: ' + (state.la.mode === 'ila' ? 'ILA ' : 'BVM ') + state.la.bvm.toFixed(1) + ' cm (' + state.la.status + ')');
+      } else if (state.la && state.la.adecuado) {
+        lines.push(pref + 'LA: ADECUADO');
+      }
+
+      // 2D. Placenta (opcional)
+      if (state.placenta) {
+        lines.push(pref + 'PLACENTA: ' + state.placenta);
       }
 
       // 3. Doppler & RCIU
@@ -2956,7 +3642,8 @@
 
       if (dopParts.length > 0) lines.push(pref + 'Doppler: ' + dopParts.join(' · '));
       if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal') {
-        lines.push(pref + (isWA ? '*' + state.rciuStage + '*: ' : state.rciuStage + '. ') + state.rciuConduct);
+        const nextSuffix = state.nextControl ? (' · ' + state.nextControl) : '';
+        lines.push(pref + (isWA ? '*' + state.rciuStage + '*: ' : state.rciuStage + '. ') + state.rciuConduct + nextSuffix);
       }
 
       // 4. sFlt-1/PlGF & PE 1T
@@ -2994,9 +3681,15 @@
       if (anyMgTox) gParts.push('ALERTA TOXICIDAD MgSO4 (suspender + Gluconato Ca 10%)');
       if (gParts.length > 0) lines.push(pref + 'Guardia: ' + gParts.join(' · '));
 
+      if (lines.length > 0 || state.presentacion) {
+        const baseIdx = isEco ? 1 : 0;
+        const insertIdx = baseIdx + (state.gaDays > 0 ? 1 : 0);
+        lines.splice(insertIdx, 0, pref + 'PRESENTACIÓN: ' + (state.presentacion || ''));
+      }
+
       const finalTxt = lines.length > 0
-        ? lines.join('\n')
-        : 'Cargá datos en cualquier pestaña para generar el texto limpio de evolución HC o pase.';
+        ? lines.join('\n').toUpperCase()
+        : 'CARGÁ DATOS EN CUALQUIER PESTAÑA PARA GENERAR EL TEXTO LIMPIO DE EVOLUCIÓN HC O PASE.';
 
       const ta = document.getElementById('hc-textarea');
       if (ta) ta.value = finalTxt;
@@ -3090,7 +3783,7 @@
       state.textProfile = prevProf;
       buildHCText();
 
-      const summary = rawSummary.startsWith('Cargá datos') ? '' : rawSummary.replace(/\n+/g, ' · ');
+      const summary = rawSummary.startsWith('CARGÁ DATOS') ? '' : rawSummary.replace(/\n+/g, ' · ');
       if (!summary && !noteTxt) {
         showToast('Cargá al menos un dato o una nota para guardar');
         return;
@@ -3197,6 +3890,9 @@
     // =========================================================================
     function switchTab(tabId) {
       const changed = state.activeTab !== tabId;
+      if (changed && document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       state.activeTab = tabId;
       document.querySelectorAll('.tab-section').forEach(sec => {
         sec.classList.toggle('hidden', sec.id !== 'tab-' + tabId);
@@ -3269,16 +3965,22 @@
       state.gaSourceMode = 'manual';
 
       // Biometría y velocidad
-      ['input-efw-manual', 'bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => {
+      ['input-efw-manual', 'input-la-bvm', 'input-lcf-bpm', 'bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
       state.efwSource = 'manual';
+      state.la = { mode: 'bvm', bvm: null, adecuado: false, status: '', alert: '' };
+      state.caPct = null;
+      state.presentacion = '';
+      state.nextControl = '';
+      state.lcf = { bpm: null, positivo: false, status: '' };
+      state.placenta = '';
       state.prevVisits = [];
       renderPrevVisits();
 
       // Doppler, PlGF y PE 1T
-      ['dop-au-pi', 'dop-acm-pi', 'dop-acm-psv', 'dop-uta-r', 'dop-uta-l', 'dop-dv-pi', 'input-sflt1', 'input-plgf', 'pe-tas', 'pe-tad', 'pe-uta-1t', 'pe-plgf-1t'].forEach(id => {
+      ['dop-au-pi', 'dop-acm-pi', 'dop-acm-psv', 'dop-uta-r', 'dop-uta-l', 'dop-dv-pi', 'input-sflt1', 'input-plgf', 'pe-peso', 'pe-talla', 'pe-tas', 'pe-tad', 'pe-uta-1t', 'pe-plgf-1t', 'tm-date', 'tm-w', 'tm-d'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -3300,16 +4002,191 @@
 
       setEco1tMode('eg');
       recalcAll();
+      try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
       showToast('Paciente reiniciado (EG 0.0)');
+    }
+
+    const DRAFT_STORAGE_KEY = 'bocalandro_fetal_draft_v1';
+    let _isRestoringDraft = false;
+    let _resetArmedTimer = null;
+
+    function updatePresentacionUI() {
+      document.querySelectorAll('.pres-btn').forEach(btn => {
+        setAttr(btn, 'data-active', btn.dataset.pres === state.presentacion ? 'true' : 'false');
+      });
+      document.querySelectorAll('.plac-btn').forEach(btn => {
+        setAttr(btn, 'data-active', btn.dataset.plac === state.placenta ? 'true' : 'false');
+      });
+    }
+
+    function saveDraftToStorage() {
+      if (_isRestoringDraft) return;
+      try {
+        const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+        const draft = {
+          protocol: state.protocol,
+          gaSourceMode: state.gaSourceMode,
+          eco1tInputType: state.eco1tInputType,
+          efwSource: state.efwSource,
+          laMode: (state.la && state.la.mode) || 'bvm',
+          laAdecuado: Boolean(state.la && state.la.adecuado),
+          lcfPositivo: Boolean(state.lcf && state.lcf.positivo),
+          presentacion: state.presentacion || '',
+          placenta: state.placenta || '',
+          chorio: state.chorio,
+          amnion: state.amnion,
+          mgMode: state.mgMode,
+          mgDose: state.mgDose,
+          isoDose: state.isoDose,
+          activeGuide: state.activeGuide,
+          textProfile: state.textProfile,
+          prevVisits: state.prevVisits.map(v => ({ dateStr: v.dateStr || '', efw: v.efw || '' })),
+          inputs: {
+            'quick-eg-w': val('quick-eg-w'),
+            'quick-eg-d': val('quick-eg-d'),
+            'input-fum': val('input-fum'),
+            'input-ref-date': val('input-ref-date'),
+            'input-us-date': val('input-us-date'),
+            'input-us-w': val('input-us-w'),
+            'input-us-d': val('input-us-d'),
+            'input-lcc': val('input-lcc'),
+            'input-fpp': val('input-fpp'),
+            'input-efw-manual': val('input-efw-manual'),
+            'input-la-bvm': val('input-la-bvm'),
+            'input-lcf-bpm': val('input-lcf-bpm'),
+            'bio-dbp': val('bio-dbp'),
+            'bio-cc': val('bio-cc'),
+            'bio-ca': val('bio-ca'),
+            'bio-lf': val('bio-lf'),
+            'dop-au-pi': val('dop-au-pi'),
+            'dop-au-flow': val('dop-au-flow'),
+            'dop-acm-pi': val('dop-acm-pi'),
+            'dop-acm-psv': val('dop-acm-psv'),
+            'dop-uta-r': val('dop-uta-r'),
+            'dop-uta-l': val('dop-uta-l'),
+            'dop-dv-pi': val('dop-dv-pi'),
+            'dop-dv-flow': val('dop-dv-flow'),
+            'dop-ctg': val('dop-ctg'),
+            'input-sflt1': val('input-sflt1'),
+            'input-plgf': val('input-plgf'),
+            'pe-peso': val('pe-peso'),
+            'pe-talla': val('pe-talla'),
+            'pe-tas': val('pe-tas'),
+            'pe-tad': val('pe-tad'),
+            'pe-uta-1t': val('pe-uta-1t'),
+            'pe-plgf-1t': val('pe-plgf-1t'),
+            'cervix-mm': val('cervix-mm'),
+            'tw-A-efw': val('tw-A-efw'),
+            'tw-A-bvm': val('tw-A-bvm'),
+            'tw-A-blad': val('tw-A-blad'),
+            'tw-A-au': val('tw-A-au'),
+            'tw-A-psv': val('tw-A-psv'),
+            'tw-A-crit': val('tw-A-crit'),
+            'tw-B-efw': val('tw-B-efw'),
+            'tw-B-bvm': val('tw-B-bvm'),
+            'tw-B-blad': val('tw-B-blad'),
+            'tw-B-au': val('tw-B-au'),
+            'tw-B-psv': val('tw-B-psv'),
+            'tw-B-crit': val('tw-B-crit')
+          },
+          peMaj: Array.from(document.querySelectorAll('.pe-maj')).map(c => c.checked),
+          peMod: Array.from(document.querySelectorAll('.pe-mod')).map(c => c.checked),
+          mgTox: Array.from(document.querySelectorAll('.mg-tox')).map(c => c.checked),
+          bishopSels: Array.from(document.querySelectorAll('.bishop-sel')).map(s => s.value)
+        };
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function restoreDraftFromStorage() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d || typeof d !== 'object') return false;
+        _isRestoringDraft = true;
+
+        if (d.protocol) state.protocol = d.protocol;
+        if (d.gaSourceMode) state.gaSourceMode = d.gaSourceMode;
+        if (d.eco1tInputType) state.eco1tInputType = d.eco1tInputType;
+        if (d.efwSource) state.efwSource = d.efwSource;
+        if (d.laMode) state.la.mode = d.laMode;
+        state.la.adecuado = Boolean(d.laAdecuado);
+        state.lcf.positivo = Boolean(d.lcfPositivo);
+        state.presentacion = d.presentacion || '';
+        state.placenta = d.placenta || '';
+        if (d.chorio) state.chorio = d.chorio;
+        if (d.amnion) state.amnion = d.amnion;
+        if (d.mgMode) state.mgMode = d.mgMode;
+        if (d.mgDose) state.mgDose = d.mgDose;
+        if (d.isoDose) state.isoDose = d.isoDose;
+        if (d.activeGuide) state.activeGuide = d.activeGuide;
+        if (d.textProfile) state.textProfile = d.textProfile;
+        if (Array.isArray(d.prevVisits)) {
+          state.prevVisits = d.prevVisits;
+          renderPrevVisits();
+        }
+
+        if (d.inputs) {
+          Object.keys(d.inputs).forEach(id => {
+            const el = document.getElementById(id);
+            if (el && d.inputs[id] !== undefined && d.inputs[id] !== null) {
+              if (id === 'input-ref-date' && !d.inputs[id]) return;
+              el.value = d.inputs[id];
+            }
+          });
+        }
+
+        if (Array.isArray(d.peMaj)) {
+          document.querySelectorAll('.pe-maj').forEach((c, i) => { if (d.peMaj[i] !== undefined) c.checked = Boolean(d.peMaj[i]); });
+        }
+        if (Array.isArray(d.peMod)) {
+          document.querySelectorAll('.pe-mod').forEach((c, i) => { if (d.peMod[i] !== undefined) c.checked = Boolean(d.peMod[i]); });
+        }
+        if (Array.isArray(d.mgTox)) {
+          document.querySelectorAll('.mg-tox').forEach((c, i) => { if (d.mgTox[i] !== undefined) c.checked = Boolean(d.mgTox[i]); });
+        }
+        if (Array.isArray(d.bishopSels)) {
+          document.querySelectorAll('.bishop-sel').forEach((s, i) => { if (d.bishopSels[i] !== undefined) s.value = d.bishopSels[i]; });
+        }
+
+        _isRestoringDraft = false;
+        return true;
+      } catch (e) {
+        _isRestoringDraft = false;
+        return false;
+      }
+    }
+
+    function handleResetClick() {
+      const btn = document.getElementById('btn-reset');
+      if (btn.getAttribute('data-armed') === 'true') {
+        clearTimeout(_resetArmedTimer);
+        setAttr(btn, 'data-armed', 'false');
+        triggerHaptic(18);
+        resetPatientAll();
+        return;
+      }
+      setAttr(btn, 'data-armed', 'true');
+      triggerHaptic(8);
+      showToast('Tocá de nuevo para limpiar el paciente');
+      clearTimeout(_resetArmedTimer);
+      _resetArmedTimer = setTimeout(() => {
+        setAttr(btn, 'data-armed', 'false');
+      }, 3000);
     }
 
     function recalcAll() {
       computeDating();
+      computeTimeMachine();
       computeBiometry();
       computeDoppler();
       computeTwins();
       computeGuardia();
+      updatePresentacionUI();
+      updateTabDots();
       buildHCText();
+      saveDraftToStorage();
     }
 
     function bindEvents() {
@@ -3344,14 +4221,15 @@
       });
       const btnNat = document.getElementById('btn-native-install');
       if (btnNat) btnNat.addEventListener('click', openInstallModal);
+      document.getElementById('btn-wakelock').addEventListener('click', () => {
+        triggerHaptic(6);
+        toggleWakeLock();
+      });
       document.getElementById('btn-theme').addEventListener('click', () => {
         triggerHaptic(6);
         applyTheme(!document.documentElement.classList.contains('dark'));
       });
-      document.getElementById('btn-reset').addEventListener('click', () => {
-        triggerHaptic(12);
-        resetPatientAll();
-      });
+      document.getElementById('btn-reset').addEventListener('click', handleResetClick);
 
       // EG manual directa en encabezado (borra '0' al tocar y restaura '0' al salir si queda vacío)
       ['quick-eg-w', 'quick-eg-d'].forEach(id => {
@@ -3373,6 +4251,12 @@
         el.addEventListener('input', () => {
           state.gaSourceMode = 'manual';
           scheduleRecalc();
+          if (id === 'quick-eg-w' && el.value.length >= 2) {
+            const dEl = document.getElementById('quick-eg-d');
+            if (dEl) dEl.focus();
+          } else if (id === 'quick-eg-d' && el.value.length >= 1) {
+            el.blur();
+          }
         });
       });
 
@@ -3384,9 +4268,14 @@
           if (inp.id === 'input-fpp') state.gaSourceMode = 'fpp';
           else if (inp.id === 'input-fum' || inp.id === 'input-us-date') state.gaSourceMode = 'calc';
           scheduleRecalc();
+          if (inp.id === 'input-us-date' && masked.length === 10 && parseDateFlexible(masked)) {
+            const nextId = state.eco1tInputType === 'lcc' ? 'input-lcc' : 'input-us-w';
+            const nextEl = document.getElementById(nextId);
+            if (nextEl) nextEl.focus();
+          }
         });
         inp.addEventListener('blur', () => {
-          const exp = expandShortYear(inp.value);
+          const exp = expandShortYear(inp.value, inp.id);
           if (exp !== inp.value) {
             inp.value = exp;
             if (inp.id === 'input-fpp') state.gaSourceMode = 'fpp';
@@ -3415,17 +4304,111 @@
       document.getElementById('btn-eco1t-eg').addEventListener('click', () => { triggerHaptic(6); setEco1tMode('eg'); });
       document.getElementById('btn-eco1t-lcc').addEventListener('click', () => { triggerHaptic(6); setEco1tMode('lcc'); });
       ['input-lcc', 'input-us-w', 'input-us-d'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
           state.gaSourceMode = 'calc';
           scheduleRecalc();
+          if (id === 'input-us-w' && el.value.length >= 2) {
+            const dEl = document.getElementById('input-us-d');
+            if (dEl) dEl.focus();
+          } else if (id === 'input-us-d' && el.value.length >= 1) {
+            el.blur();
+          }
         });
       });
       document.getElementById('btn-clear-dating').addEventListener('click', clearDatingInputs);
+
+      // Time Machine (Fecha <-> EG)
+      const tmDateEl = document.getElementById('tm-date');
+      tmDateEl.addEventListener('input', () => {
+        const masked = maskDateDigits(tmDateEl.value);
+        if (tmDateEl.value !== masked) tmDateEl.value = masked;
+        computeTimeMachine();
+      });
+      tmDateEl.addEventListener('blur', () => {
+        const exp = expandShortYear(tmDateEl.value, 'input-fpp');
+        if (exp !== tmDateEl.value) tmDateEl.value = exp;
+        computeTimeMachine();
+      });
+      document.getElementById('tm-date-proxy').addEventListener('change', e => {
+        const d = parseDateFlexible(e.target.value);
+        if (d) { tmDateEl.value = formatDateAR(d); computeTimeMachine(); }
+      });
+      ['tm-w', 'tm-d'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          computeTimeMachine();
+          if (id === 'tm-w' && el.value.length >= 2) document.getElementById('tm-d').focus();
+          else if (id === 'tm-d' && el.value.length >= 1) el.blur();
+        });
+      });
+
+      // Toggle BVM / ILA
+      document.querySelectorAll('.la-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          state.la.mode = btn.dataset.lamode === 'ila' ? 'ila' : 'bvm';
+          recalcAll();
+        });
+      });
+
+      // IMC automático en Cribado PE 1T
+      ['pe-peso', 'pe-talla'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          updatePEIMC(true);
+          scheduleRecalc();
+        });
+      });
+
+      // Indicador discreto de estado offline
+      const syncOnlineUI = () => {
+        const pill = document.getElementById('offline-pill');
+        if (pill) pill.classList.toggle('hidden', navigator.onLine !== false);
+      };
+      window.addEventListener('online', syncOnlineUI);
+      window.addEventListener('offline', syncOnlineUI);
+      syncOnlineUI();
 
       // Biometría / PFE
       document.getElementById('input-efw-manual').addEventListener('input', () => {
         state.efwSource = 'manual';
         scheduleRecalc();
+      });
+      document.getElementById('input-la-bvm').addEventListener('input', () => {
+        state.la.adecuado = false;
+        scheduleRecalc();
+      });
+      document.getElementById('btn-la-adecuado').addEventListener('click', () => {
+        triggerHaptic(6);
+        const next = !state.la.adecuado;
+        state.la.adecuado = next;
+        if (next) document.getElementById('input-la-bvm').value = '';
+        recalcAll();
+      });
+      document.querySelectorAll('.pres-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          state.presentacion = state.presentacion === btn.dataset.pres ? '' : btn.dataset.pres;
+          recalcAll();
+        });
+      });
+      document.getElementById('input-lcf-bpm').addEventListener('input', () => {
+        state.lcf.positivo = false;
+        scheduleRecalc();
+      });
+      document.getElementById('btn-lcf-pos').addEventListener('click', () => {
+        triggerHaptic(6);
+        const next = !state.lcf.positivo;
+        state.lcf.positivo = next;
+        if (next) document.getElementById('input-lcf-bpm').value = '';
+        recalcAll();
+      });
+      document.querySelectorAll('.plac-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          state.placenta = state.placenta === btn.dataset.plac ? '' : btn.dataset.plac;
+          recalcAll();
+        });
       });
       ['bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
@@ -3478,21 +4461,35 @@
       });
 
       // Guardia
+      document.querySelectorAll('.mg-dose-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          state.mgDose = parseFloat(btn.dataset.mgdose) || 1;
+          updateMgDrip();
+        });
+      });
+      document.querySelectorAll('input[enterkeyhint="done"]').forEach(inp => {
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+      });
       document.querySelectorAll('.mg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          triggerHaptic(6);
           state.mgMode = btn.dataset.mg;
           updateMgScheme();
+      updateMgDrip();
+          saveDraftToStorage();
         });
       });
       document.querySelectorAll('.mg-tox, .bishop-sel').forEach(el => {
-        el.addEventListener('change', () => { computeGuardia(); buildHCText(); });
+        el.addEventListener('change', () => { computeGuardia(); buildHCText(); saveDraftToStorage(); });
       });
-      document.getElementById('cervix-mm').addEventListener('input', () => { computeGuardia(); buildHCText(); });
+      document.getElementById('cervix-mm').addEventListener('input', () => { computeGuardia(); buildHCText(); saveDraftToStorage(); });
       document.querySelectorAll('.guide-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           triggerHaptic(6);
           state.activeGuide = btn.dataset.guide;
           renderGuardiaGuide();
+          saveDraftToStorage();
         });
       });
 
@@ -3503,10 +4500,17 @@
           state.textProfile = btn.dataset.profile;
           updateProfileButtons();
           buildHCText();
+          saveDraftToStorage();
         });
       });
       document.getElementById('btn-copy-hc').addEventListener('click', () => {
+        triggerHaptic(10);
         copyTextSafe(buildHCText(), 'Texto copiado');
+      });
+      document.getElementById('btn-share-wa').addEventListener('click', () => {
+        triggerHaptic(10);
+        const txt = buildHCText();
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
       });
       document.getElementById('btn-print-pdf').addEventListener('click', printClinicalReport);
       document.getElementById('btn-save-pase').addEventListener('click', saveCurrentToPase);
@@ -3544,17 +4548,25 @@
       // Render inicial de componentes dinámicos
       renderPrevVisits();
       renderTwinsInputs();
-      updateMgScheme();
-      renderGuardiaGuide();
-      updateProfileButtons();
       loadPase();
       bindEvents();
 
-      // Estado inicial: pestaña EG, Eco 1T por EG, protocolo BCNatal, EG 0.0
+      // Restaurar borrador autoguardado si existe
+      const restored = restoreDraftFromStorage();
+      updateMgScheme();
+      updateMgDrip();
+      renderGuardiaGuide();
+      updateProfileButtons();
+      updatePresentacionUI();
+
+      // Estado inicial: pestaña EG, Eco 1T (por defecto EG), protocolo y recálculo
       switchTab('datacion');
-      setEco1tMode('eg');
-      setProtocol('bcnatal');
+      setEco1tMode(state.eco1tInputType || 'eg');
+      setProtocol(state.protocol || 'bcnatal');
       recalcAll();
+      if (restored && state.gaDays > 0) {
+        showToast('Borrador restaurado (EG ' + fmtGA(state.gaDays) + ' sem)');
+      }
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
