@@ -336,8 +336,9 @@
       height: 6px;
       border-radius: 9999px;
       background-color: #0ea5e9;
+      flex-shrink: 0;
     }
-    [data-has-data="true"] .tab-dot { display: block; }
+    [data-has-data="true"] .tab-dot { display: inline-block; }
     [data-active="true"] .tab-dot { background-color: #38bdf8; }
 
     /* Botón reiniciar armado (doble toque para evitar borrado accidental) */
@@ -435,13 +436,13 @@
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
-          <span class="hidden sm:inline">Copiar HC</span>
-          <span class="sm:hidden">HC</span>
+          <span class="hidden sm:inline">Copiar</span>
+          <span class="sm:hidden">Copiar</span>
         </button>
 
         <!-- Instalar App (Android / iOS) -->
         <button type="button" id="btn-install-app" title="Instalar en celular (Android / iOS)"
-          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
@@ -449,7 +450,7 @@
 
         <!-- Pantalla siempre encendida (Wake Lock) -->
         <button type="button" id="btn-wakelock" data-active="false" title="Mantener pantalla encendida (sala de eco / guardia)"
-          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
           </svg>
@@ -457,7 +458,7 @@
 
         <!-- Modo Oscuro (Sala de Eco) -->
         <button type="button" id="btn-theme" title="Modo oscuro / Sala de ecografía"
-          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
           <svg id="icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
@@ -468,7 +469,7 @@
 
         <!-- Reiniciar -->
         <button type="button" id="btn-reset" title="Limpiar paciente actual"
-          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 flex items-center justify-center">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -479,12 +480,12 @@
     <!-- Navegación en píldoras (escritorio / tablet) -->
     <nav class="hidden md:block border-t border-zinc-200/60 dark:border-white/[0.06]">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 py-1.5 flex overflow-x-auto no-scrollbar gap-1.5">
-        <button type="button" data-tab="datacion" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">EG</button>
-        <button type="button" data-tab="biometria" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">PFE / Bio</button>
-        <button type="button" data-tab="doppler" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Doppler &amp; RCIU</button>
-        <button type="button" data-tab="gemelares" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Gemelares</button>
-        <button type="button" data-tab="guardia" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Guardia</button>
-        <button type="button" data-tab="informe" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">HC &amp; Pase</button>
+        <button type="button" data-tab="datacion" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">EG<span class="tab-dot"></span></button>
+        <button type="button" data-tab="biometria" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">PFE / Bio<span class="tab-dot"></span></button>
+        <button type="button" data-tab="doppler" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Doppler &amp; RCIU<span class="tab-dot"></span></button>
+        <button type="button" data-tab="gemelares" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Gemelares<span class="tab-dot"></span></button>
+        <button type="button" data-tab="guardia" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Guardia<span class="tab-dot"></span></button>
+        <button type="button" data-tab="informe" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Evolución</button>
       </div>
     </nav>
   </header>
@@ -502,72 +503,82 @@
     <!-- =================================================================== -->
     <!-- PESTAÑA 1: DATACIÓN Y REDATACIÓN (FUM vs ECO 1T · FPP · TECLADO NUM)-->
     <!-- =================================================================== -->
-    <section id="tab-datacion" class="tab-section tab-enter space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Edad Gestacional (EG)</h1>
-          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Escribí las fechas directo con números (<span class="font-semibold">DD/MM/AAAA</span>) o tocá el ícono de calendario.</p>
-        </div>
+    <section id="tab-datacion" class="tab-section tab-enter space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Edad Gestacional</h1>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="openBiblio('datacion')" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-xl glass-card">
             Referencias
           </button>
           <button type="button" id="btn-clear-dating" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 px-3.5 py-2 rounded-xl hover:bg-rose-500/10">
-            Limpiar fechas
+            Limpiar
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Columna Izquierda: Entradas con teclado numérico primero -->
-        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-          <!-- FUM y fecha de referencia -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Columna Izquierda: Entradas compactas -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+          <!-- FUM, Fecha de estudio y FPP -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="input-fum" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">FUM (Última Menstruación)</label>
+              <label for="input-fum" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">FUM</label>
               <div class="relative flex items-center">
                 <input id="input-fum" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                  class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
-                <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
+                  class="date-num-input w-full h-11 rounded-2xl glass-input pl-3 pr-11 text-sm font-semibold tabular" />
+                <div onclick="openNativeCalendar('input-fum', event)" class="absolute right-0.5 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 cursor-pointer" title="Calendario">
                   <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   <input type="date" tabindex="-1" data-date-for="input-fum" aria-label="Calendario FUM" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                 </div>
               </div>
-              <p id="fum-eg-preview" class="text-[11px] text-zinc-400 mt-1.5">Opcional si solo tenés Eco 1T</p>
+              <p id="fum-eg-preview" class="text-[11px] text-zinc-400 mt-1 empty:hidden"></p>
             </div>
+
             <div>
-              <label for="input-ref-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Fecha de cálculo</label>
+              <label for="input-ref-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Fecha estudio</label>
               <div class="relative flex items-center">
                 <input id="input-ref-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                  class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
-                <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
+                  class="date-num-input w-full h-11 rounded-2xl glass-input pl-3 pr-11 text-sm font-semibold tabular" />
+                <div onclick="openNativeCalendar('input-ref-date', event)" class="absolute right-0.5 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 cursor-pointer" title="Calendario">
                   <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                  <input type="date" tabindex="-1" data-date-for="input-ref-date" aria-label="Calendario fecha de cálculo" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                  <input type="date" tabindex="-1" data-date-for="input-ref-date" aria-label="Calendario fecha estudio" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                 </div>
               </div>
-              <p class="text-[11px] text-zinc-400 mt-1.5">Por defecto hoy</p>
+            </div>
+
+            <div>
+              <label for="input-fpp" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">FPP</label>
+              <div class="relative flex items-center">
+                <input id="input-fpp" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
+                  class="date-num-input w-full h-11 rounded-2xl glass-input pl-3 pr-11 text-sm font-semibold tabular" />
+                <div onclick="openNativeCalendar('input-fpp', event)" class="absolute right-0.5 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 cursor-pointer" title="Calendario">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <input type="date" tabindex="-1" data-date-for="input-fpp" aria-label="Calendario FPP" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                </div>
+              </div>
+              <p id="fpp-eg-preview" class="text-[11px] text-zinc-400 mt-1 empty:hidden"></p>
             </div>
           </div>
 
           <hr class="border-zinc-200/70 dark:border-white/[0.07]" />
 
           <!-- Bloque Eco 1T -->
-          <div class="space-y-4">
+          <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Ecografía 1° Trimestre</span>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Eco 1T</span>
               <div class="inline-flex rounded-xl glass-seg p-0.5 text-xs">
-                <button type="button" id="btn-eco1t-eg" class="seg-item min-h-[38px] px-3.5 py-1.5 rounded-lg font-semibold">Por EG eco</button>
-                <button type="button" id="btn-eco1t-lcc" class="seg-item min-h-[38px] px-3.5 py-1.5 rounded-lg font-semibold">Por LCC</button>
+                <button type="button" id="btn-eco1t-eg" class="seg-item min-h-[36px] px-3 py-1 rounded-lg font-semibold">EG eco</button>
+                <button type="button" id="btn-eco1t-lcc" class="seg-item min-h-[36px] px-3 py-1 rounded-lg font-semibold">LCC</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="input-us-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Fecha de la Eco 1T</label>
+                <label for="input-us-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Fecha Eco 1T</label>
                 <div class="relative flex items-center">
                   <input id="input-us-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                    class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
-                  <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
+                    class="date-num-input w-full h-11 rounded-2xl glass-input pl-3 pr-11 text-sm font-semibold tabular" />
+                  <div onclick="openNativeCalendar('input-us-date', event)" class="absolute right-0.5 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 cursor-pointer" title="Calendario">
                     <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     <input type="date" tabindex="-1" data-date-for="input-us-date" aria-label="Calendario Eco 1T" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                   </div>
@@ -577,12 +588,12 @@
               <!-- Submodo EG Eco (por defecto) -->
               <div id="eco1t-sub-eg" class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label for="input-us-w" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Semanas</label>
+                  <label for="input-us-w" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Semanas</label>
                   <input id="input-us-w" type="number" inputmode="numeric" enterkeyhint="next" min="5" max="15" placeholder="12"
                     class="w-full h-11 rounded-2xl glass-input px-3 text-sm font-semibold tabular" />
                 </div>
                 <div>
-                  <label for="input-us-d" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Días</label>
+                  <label for="input-us-d" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Días</label>
                   <input id="input-us-d" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="6" placeholder="3"
                     class="w-full h-11 rounded-2xl glass-input px-3 text-sm font-semibold tabular" />
                 </div>
@@ -590,7 +601,7 @@
 
               <!-- Submodo LCC (opcional) -->
               <div id="eco1t-sub-lcc" class="hidden">
-                <label for="input-lcc" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">LCC (10–84 mm · Robinson)</label>
+                <label for="input-lcc" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">LCC (mm)</label>
                 <div class="relative">
                   <input id="input-lcc" type="number" inputmode="decimal" step="0.1" placeholder="62"
                     class="w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-semibold tabular" />
@@ -599,34 +610,13 @@
               </div>
             </div>
           </div>
-
-          <hr class="border-zinc-200/70 dark:border-white/[0.07]" />
-
-          <!-- Bloque FPP directo -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-            <div>
-              <label for="input-fpp" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">FPP (Fecha Probable de Parto)</label>
-              <div class="relative flex items-center">
-                <input id="input-fpp" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                  class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
-                <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
-                  <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                  <input type="date" tabindex="-1" data-date-for="input-fpp" aria-label="Calendario FPP" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                </div>
-              </div>
-              <p id="fpp-eg-preview" class="text-[11px] text-zinc-400 mt-1.5">Calcula la EG actual directo desde la FPP</p>
-            </div>
-            <div class="rounded-2xl glass-inset p-3.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400 sm:mt-6">
-              Útil cuando el carnet perinatal ya informa la <strong class="text-zinc-700 dark:text-zinc-200">FPP definitiva</strong>. Calcula la EG a la fecha y la FUM estimada (FPP − 280 días).
-            </div>
-          </div>
         </div>
 
-        <!-- Columna Derecha: Tarjeta Resultado Hero -->
-        <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between gap-5">
-          <div class="space-y-3">
+        <!-- Columna Derecha: Resultado + Time Machine -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Edad Gestacional</span>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">EG actual</span>
               <span id="res-origin-badge" data-tone="neutral" class="tone-badge px-2.5 py-1 rounded-full text-[11px] font-bold">
                 SIN CARGAR
               </span>
@@ -636,129 +626,103 @@
               0.0 <span class="text-lg font-semibold text-zinc-400">sem</span>
             </div>
 
-            <p id="res-compare-line" class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Cargá FUM, Eco 1T o FPP con números para evaluar redatación automática, o escribí la EG directo en la barra superior.
-            </p>
+            <p id="res-compare-line" class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 empty:hidden"></p>
           </div>
 
-          <div id="res-dates-grid" class="hidden grid grid-cols-2 gap-3 pt-4 border-t border-zinc-200/70 dark:border-white/[0.07]">
-            <div class="glass-inset rounded-2xl p-3">
+          <div id="res-dates-grid" class="hidden grid grid-cols-2 gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/[0.07]">
+            <div class="glass-inset rounded-2xl p-2.5">
               <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">FPP</span>
               <span id="res-fpp" class="text-sm font-extrabold tabular text-zinc-900 dark:text-white mt-0.5 block">--/--/----</span>
             </div>
-            <div id="res-fum-op-wrap" class="hidden glass-inset rounded-2xl p-3">
-              <span id="res-fum-op-label" class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">FUM operacional</span>
+            <div id="res-fum-op-wrap" class="hidden glass-inset rounded-2xl p-2.5">
+              <span id="res-fum-op-label" class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">FUM op</span>
               <span id="res-fum-op" class="text-sm font-extrabold tabular text-sky-600 dark:text-sky-400 mt-0.5 block">--/--/----</span>
             </div>
           </div>
 
-          <!-- Ajuste fino rápido de EG (proyección sin perder tiempo) -->
-          <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Ajuste rápido EG</span>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button type="button" onclick="nudgeEG(-7)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">−1 sem</button>
-              <button type="button" onclick="nudgeEG(-1)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">−1 día</button>
-              <button type="button" onclick="nudgeEG(1)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">+1 día</button>
-              <button type="button" onclick="nudgeEG(7)" class="guide-btn min-h-[38px] rounded-xl text-xs font-bold">+1 sem</button>
+          <!-- Time Machine optimizado (directo y con calendario desplegable) -->
+          <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2.5">
+            <span class="block text-[11px] font-bold uppercase tracking-widest text-zinc-400">Time Machine</span>
+            <div id="milestones-box" class="rounded-2xl glass-inset px-3 py-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+              Cargá una EG para ver 34 / 37 / 39 / 40s.
+            </div>
+
+            <!-- Fecha -> EG (con botón calendario real showPicker) -->
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 flex items-center">
+                <input id="tm-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="Fecha DD/MM/AAAA"
+                  class="w-full h-11 rounded-xl glass-input pl-3 pr-11 text-xs font-semibold tabular" />
+                <div id="btn-tm-cal" onclick="openNativeCalendar('tm-date', event)" role="button" aria-label="Abrir calendario Time Machine"
+                  class="absolute right-0.5 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-sky-600 dark:text-sky-400 cursor-pointer">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <input type="date" tabindex="-1" id="tm-date-proxy" data-date-for="tm-date" aria-label="Calendario Time Machine" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                </div>
+              </div>
+              <span id="tm-eg-out" class="min-w-[88px] text-center px-2.5 py-2.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold tabular whitespace-nowrap">—</span>
+            </div>
+
+            <!-- EG -> Fecha -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2">
+              <div class="flex items-center gap-1.5">
+                <input id="tm-w" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="42" placeholder="37" class="w-14 h-11 text-center rounded-xl glass-input px-2 text-xs font-bold tabular" />
+                <span class="text-xs font-black text-zinc-400">.</span>
+                <input id="tm-d" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="6" placeholder="0" class="w-12 h-11 text-center rounded-xl glass-input px-2 text-xs font-bold tabular" />
+                <span class="text-[11px] font-semibold text-zinc-400">sem</span>
+              </div>
+              <span id="tm-date-out" class="ml-auto min-w-[92px] text-center px-2.5 py-2.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold tabular whitespace-nowrap">—</span>
             </div>
           </div>
-
-          <!-- Time Machine + Fechas clave (plegable para mantener la pantalla limpia) -->
-          <details class="group pt-3 border-t border-zinc-200/70 dark:border-white/[0.07]">
-            <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-sky-600 dark:text-sky-400 py-1">
-              <span>Time Machine &amp; Fechas clave (34 / 37 / 39s)</span>
-              <svg class="w-4 h-4 text-zinc-400 transition group-open:rotate-180 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </summary>
-            <div class="pt-3 space-y-3">
-              <!-- Fechas clave automáticas -->
-              <div id="milestones-box" class="rounded-2xl glass-inset p-3 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-300">
-                Cargá una EG arriba para ver las fechas clave del embarazo.
-              </div>
-
-              <!-- Time Machine: Fecha -> EG -->
-              <div class="rounded-2xl glass-inset p-3 space-y-2">
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Fecha → ¿Qué EG sería?</span>
-                <div class="flex items-center gap-2">
-                  <div class="relative flex-1 flex items-center">
-                    <input id="tm-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                      class="w-full h-10 rounded-xl glass-input pl-3 pr-10 text-xs font-semibold tabular" />
-                    <div class="absolute right-0.5 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400">
-                      <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                      <input type="date" tabindex="-1" id="tm-date-proxy" aria-label="Calendario Time Machine" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                    </div>
-                  </div>
-                  <span id="tm-eg-out" class="px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold tabular whitespace-nowrap">—</span>
-                </div>
-              </div>
-
-              <!-- Time Machine: EG -> ¿Qué fecha sería? -->
-              <div class="rounded-2xl glass-inset p-3 space-y-2">
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">EG objetivo → ¿Qué fecha cae?</span>
-                <div class="flex items-center gap-2">
-                  <input id="tm-w" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="42" placeholder="37" class="w-16 h-10 text-center rounded-xl glass-input px-2 text-xs font-bold tabular" />
-                  <span class="text-xs font-black text-zinc-400">.</span>
-                  <input id="tm-d" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="6" placeholder="0" class="w-12 h-10 text-center rounded-xl glass-input px-2 text-xs font-bold tabular" />
-                  <span class="text-[11px] font-semibold text-zinc-400">sem</span>
-                  <span id="tm-date-out" class="ml-auto px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold tabular whitespace-nowrap">—</span>
-                </div>
-              </div>
-            </div>
-          </details>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
     <!-- PESTAÑA 2: PFE MANUAL, BIOMETRÍA OPCIONAL Y CURVA HADLOCK           -->
     <!-- =================================================================== -->
-    <section id="tab-biometria" class="tab-section tab-enter hidden space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Peso fetal y crecimiento</h1>
-          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Referencia Hadlock (1991). Cargá el PFE directo o desplegá biometría si la eco no informa peso.</p>
-        </div>
+    <section id="tab-biometria" class="tab-section tab-enter hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">PFE &amp; Ecografía</h1>
         <button type="button" onclick="openBiblio('biometria')" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-xl glass-card">
-          Fórmula Hadlock
+          Hadlock
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Columna Izquierda: PFE + Biometría plegable + Controles previos -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Columna Izquierda: PFE -> Velocidad -> Módulos independientes (LA, Presentación, LCF, Placenta) -->
+        <div class="lg:col-span-5 space-y-3.5">
+
+          <!-- 1. PFE (inmediatamente arriba de Velocidad de crecimiento) -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
             <div>
-              <label for="input-efw-manual" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">
-                Peso Fetal Estimado (PFE)
-              </label>
+              <label for="input-efw-manual" class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">PFE (Hadlock)</label>
               <div class="relative">
-                <input id="input-efw-manual" type="number" inputmode="numeric" enterkeyhint="done" placeholder="ej. 1850"
+                <input id="input-efw-manual" type="number" inputmode="numeric" enterkeyhint="done" placeholder="1850"
                   class="w-full h-12 rounded-2xl glass-input pl-4 pr-12 text-lg font-extrabold tabular" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-zinc-400">g</span>
               </div>
-              <p id="bio-source-hint" class="text-[11px] text-zinc-400 mt-1.5">Percentilo calculado para la EG actual de la barra superior.</p>
+              <p id="bio-source-hint" class="text-[11px] text-zinc-400 mt-1 empty:hidden"></p>
             </div>
 
-            <!-- Acordeón limpio: Biometría opcional -->
-            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07]">
-              <button type="button" id="btn-toggle-bio" class="w-full min-h-[44px] flex items-center justify-between py-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
-                <span>Calcular PFE por biometría (opcional)</span>
+            <!-- Biometría opcional plegable -->
+            <div class="pt-2 border-t border-zinc-200/70 dark:border-white/[0.07]">
+              <button type="button" id="btn-toggle-bio" class="w-full min-h-[40px] flex items-center justify-between py-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
+                <span>Biometría (DBP / CC / CA / LF)</span>
                 <svg id="bio-chevron" class="w-4 h-4 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
 
-              <div id="bio-fields-panel" class="hidden pt-3 space-y-3">
-                <div class="grid grid-cols-2 gap-3">
+              <div id="bio-fields-panel" class="hidden pt-2.5 space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
                   <div>
                     <label for="bio-dbp" class="block text-[11px] font-semibold text-zinc-500 mb-1">DBP (mm)</label>
                     <input id="bio-dbp" type="number" inputmode="decimal" step="0.1" placeholder="81" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />
                   </div>
                   <div>
-                    <label for="bio-cc" class="block text-[11px] font-semibold text-zinc-500 mb-1">CC / PC (mm)</label>
+                    <label for="bio-cc" class="block text-[11px] font-semibold text-zinc-500 mb-1">CC (mm)</label>
                     <input id="bio-cc" type="number" inputmode="decimal" step="0.1" placeholder="295" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />
                   </div>
                   <div>
-                    <label for="bio-ca" class="block text-[11px] font-semibold text-zinc-500 mb-1">CA / PA (mm)</label>
+                    <label for="bio-ca" class="block text-[11px] font-semibold text-zinc-500 mb-1">CA (mm)</label>
                     <input id="bio-ca" type="number" inputmode="decimal" step="0.1" placeholder="275" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />
                   </div>
                   <div>
@@ -767,11 +731,11 @@
                   </div>
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-zinc-400">
-                  <span id="bio-formula-used">Hadlock 4 (DBP+CC+CA+LF) · auto cm→mm</span>
-                  <button type="button" id="btn-clear-bio" class="min-h-[36px] px-2.5 rounded-lg font-semibold text-rose-500 hover:bg-rose-500/10">Limpiar</button>
+                  <span id="bio-formula-used">Hadlock 4</span>
+                  <button type="button" id="btn-clear-bio" class="min-h-[34px] px-2.5 rounded-lg font-semibold text-rose-500 hover:bg-rose-500/10">Limpiar</button>
                 </div>
                 <div id="bio-ca-pct-row" class="hidden flex items-center justify-between rounded-xl glass-inset px-3 py-2 text-xs">
-                  <span class="font-semibold text-zinc-500 dark:text-zinc-400">Percentilo CA (Hadlock)</span>
+                  <span class="font-semibold text-zinc-500 dark:text-zinc-400">CA Hadlock</span>
                   <span id="badge-ca-pct" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">—</span>
                 </div>
                 <div id="bio-sanity-warn" class="hidden text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-3.5 py-2"></div>
@@ -779,13 +743,22 @@
             </div>
           </div>
 
-          <!-- Líquido Amniótico (LA · Bolsillo Vertical Máximo) -->
-          <div class="glass-card rounded-3xl p-5 space-y-3">
+          <!-- 2. Velocidad de crecimiento (inmediatamente debajo de PFE) -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Velocidad de crecimiento</h2>
+              <button type="button" id="btn-add-visit" class="min-h-[38px] text-xs font-bold text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 px-3 py-1.5 rounded-xl shrink-0">
+                + Control
+              </button>
+            </div>
+            <div id="prev-visits-list" class="space-y-2"></div>
+            <div id="drop-alert-box" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5"></div>
+          </div>
+
+          <!-- 3. Módulo independiente: Líquido Amniótico (LA) -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Líquido Amniótico (LA)</h2>
-                <p id="la-mode-hint" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Bolsillo Vertical Máximo (BVM · normal 2 a 8 cm).</p>
-              </div>
+              <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Líquido Amniótico</h2>
               <div class="flex items-center gap-1.5">
                 <div class="inline-flex rounded-xl glass-seg p-0.5 text-[11px]">
                   <button type="button" data-lamode="bvm" class="la-mode-btn seg-item min-h-[32px] px-2.5 py-1 rounded-lg font-bold">BVM</button>
@@ -796,7 +769,7 @@
             </div>
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
-                <input id="input-la-bvm" type="number" inputmode="decimal" step="0.1" placeholder="BVM ej. 4.5"
+                <input id="input-la-bvm" type="number" inputmode="decimal" step="0.1" placeholder="BVM (2–8)"
                   class="w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-bold tabular" />
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">cm</span>
               </div>
@@ -806,87 +779,58 @@
               </button>
             </div>
             <div id="la-alert-box" class="hidden text-xs font-semibold rounded-2xl px-3.5 py-2.5 leading-relaxed"></div>
+          </div>
 
-            <!-- Presentación fetal opcional (si no se elige, queda libre en la HC) -->
-            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Presentación (opcional)</span>
-                <span class="text-[10px] text-zinc-400">Vacío = completar a mano en HC</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-pres="CEFÁLICA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Cefálica</button>
-                <button type="button" data-pres="PODÁLICA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Podálica</button>
-                <button type="button" data-pres="TRANSVERSA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Transversa</button>
-              </div>
-            </div>
-
-            <!-- Vitalidad / LCF (opcional) -->
-            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Vitalidad / LCF (opcional)</span>
-                <span id="badge-lcf" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0">—</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <div class="relative flex-1">
-                  <input id="input-lcf-bpm" type="number" inputmode="numeric" enterkeyhint="done" placeholder="ej. 142"
-                    class="w-full h-11 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-bold tabular" />
-                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">lpm</span>
-                </div>
-                <button type="button" id="btn-lcf-pos" data-active="false"
-                  class="guide-btn h-11 px-4 rounded-2xl text-xs font-bold shrink-0">
-                  LCF (+)
-                </button>
-              </div>
-              <div id="lcf-alert-box" class="hidden text-xs font-semibold rounded-2xl px-3.5 py-2.5 leading-relaxed"></div>
-            </div>
-
-            <!-- Placenta (opcional) -->
-            <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07] space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Placenta (opcional)</span>
-                <span class="text-[10px] text-zinc-400">Opcional en HC</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button type="button" data-plac="ANTERIOR" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Anterior</button>
-                <button type="button" data-plac="POSTERIOR" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Posterior</button>
-                <button type="button" data-plac="FÚNDICA" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Fúndica</button>
-                <button type="button" data-plac="PREVIA" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Previa</button>
-              </div>
-              <div id="placenta-alert-box" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed">
-                ALERTA PLACENTA PREVIA: evitar tacto vaginal (especuloscopía cuidadosa si sangrado). Reevaluar inserción placentaria por eco a las 32 semanas y pautas de alarma.
-              </div>
+          <!-- 4. Módulo independiente: Presentación -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Presentación</h2>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-pres="CEFÁLICA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Cefálica</button>
+              <button type="button" data-pres="PODÁLICA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Podálica</button>
+              <button type="button" data-pres="TRANSVERSA" class="pres-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Transversa</button>
             </div>
           </div>
 
-          <!-- Velocidad de crecimiento -->
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Velocidad de crecimiento</h2>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Fecha de eco previa (DD/MM/AAAA) + PFE; calcula EG sola y alerta caída &gt;50p.</p>
-              </div>
-              <button type="button" id="btn-add-visit" class="min-h-[40px] text-xs font-bold text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 px-3.5 py-2 rounded-xl shrink-0">
-                + Control
-              </button>
+          <!-- 5. Módulo independiente: LCF (+ / -) -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">LCF</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-lcf="+" class="lcf-btn guide-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold">LCF (+)</button>
+              <button type="button" data-lcf="-" class="lcf-btn guide-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold">LCF (−)</button>
             </div>
-            <div id="prev-visits-list" class="space-y-2.5"></div>
-            <div id="drop-alert-box" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5"></div>
+            <div id="lcf-alert-box" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+              LCF NEGATIVO: confirmar ausencia de actividad cardíaca fetal con segundo operador / ecografía reglada.
+            </div>
+          </div>
+
+          <!-- 6. Módulo independiente: Placenta -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Placenta</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-plac="ANTERIOR" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Anterior</button>
+              <button type="button" data-plac="POSTERIOR" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Posterior</button>
+              <button type="button" data-plac="FÚNDICA" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Fúndica</button>
+              <button type="button" data-plac="PREVIA" class="plac-btn guide-btn min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold">Previa</button>
+            </div>
+            <div id="placenta-alert-box" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+              PLACENTA PREVIA: evitar tacto vaginal. Reevaluar a las 32 sem.
+            </div>
           </div>
         </div>
 
         <!-- Columna Derecha: KPIs + Curva Hadlock SVG -->
         <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
           <!-- Resumen numérico -->
-          <div class="grid grid-cols-3 gap-4 pb-4 border-b border-zinc-200/70 dark:border-white/[0.07]">
-            <div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pb-4 border-b border-zinc-200/70 dark:border-white/[0.07]">
+            <div class="min-w-0">
               <span class="block text-[11px] font-semibold text-zinc-400">PFE</span>
-              <span id="kpi-efw" class="text-2xl font-black tabular text-zinc-950 dark:text-white">—</span>
+              <span id="kpi-efw" class="text-xl sm:text-2xl font-black tabular text-zinc-950 dark:text-white">—</span>
             </div>
-            <div>
+            <div class="min-w-0">
               <span class="block text-[11px] font-semibold text-zinc-400">Percentilo</span>
-              <span id="kpi-pct" class="text-2xl font-black tabular text-sky-600 dark:text-sky-400">—</span>
+              <span id="kpi-pct" class="text-xl sm:text-2xl font-black tabular text-sky-600 dark:text-sky-400">—</span>
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-1 min-w-0">
               <span class="block text-[11px] font-semibold text-zinc-400">Clasificación</span>
               <div id="kpi-class" class="mt-1">
                 <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">Sin datos</span>
@@ -897,7 +841,7 @@
           <!-- Gráfico SVG -->
           <div>
             <div class="flex items-center justify-between mb-2.5">
-              <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Curva Hadlock (1991) · 20 a 41 semanas</span>
+              <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Hadlock (1991) · 20–41s</span>
               <div class="flex items-center gap-3 text-[10px] font-semibold text-zinc-400">
                 <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 bg-rose-400 inline-block rounded"></i>p3 / p10</span>
                 <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 bg-sky-500 inline-block rounded"></i>p50</span>
@@ -912,7 +856,6 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
     <!-- PESTAÑA 3: DOPPLER, ESTADIFICACIÓN RCIU Y MARCADORES                -->
     <!-- =================================================================== -->
     <section id="tab-doppler" class="tab-section tab-enter hidden space-y-6">
@@ -1346,17 +1289,8 @@
     <!-- PESTAÑA 6: EVOLUCIÓN HC, PERFILES DE COPIADO Y PASE DE GUARDIA      -->
     <!-- =================================================================== -->
     <section id="tab-informe" class="tab-section tab-enter hidden space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Evolución HC &amp; Pase</h1>
-          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Solo incluye los datos cargados. Cero relleno ni campos vacíos.</p>
-        </div>
-        <div class="inline-flex flex-wrap rounded-xl glass-seg p-1 text-xs">
-          <button type="button" data-profile="hc" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">Evolución HC</button>
-          <button type="button" data-profile="eco" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">Eco obstétrica</button>
-          <button type="button" data-profile="pase" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">Pase viñetas</button>
-          <button type="button" data-profile="wa" class="prof-btn seg-item min-h-[38px] px-3 py-2 rounded-lg font-bold">WhatsApp</button>
-        </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Evolución</h1>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -1436,7 +1370,7 @@
       </button>
       <button type="button" data-tab="informe" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        <span class="text-[10px] font-bold leading-none">HC</span>
+        <span class="text-[10px] font-bold leading-none">Evol.</span>
       </button>
     </div>
   </nav>
@@ -1535,7 +1469,7 @@
   </div>
 
   <!-- TOAST DISCRETO EN VIDRIO -->
-  <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-zinc-900/90 dark:bg-white/95 backdrop-blur-xl text-white dark:text-zinc-950 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2 whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] text-center px-4 py-2.5 rounded-2xl bg-zinc-900/90 dark:bg-white/95 backdrop-blur-xl text-white dark:text-zinc-950 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
 
   <!-- ===================================================================== -->
   <!-- MOTOR CLÍNICO Y DE INTERFAZ                                           -->
@@ -1563,7 +1497,7 @@
       caPct: null,
       presentacion: '',
       nextControl: '',
-      lcf: { bpm: null, positivo: false, status: '' },
+      lcf: '',
       placenta: '',
       prevVisits: [],
       maxDrop: 0,
@@ -1581,7 +1515,6 @@
       bishop: 0,
       cervix: null,
       activeGuide: 'sgb',
-      textProfile: 'hc',
       paseItems: []
     };
 
@@ -1640,6 +1573,9 @@
         manifestLink.id = 'pwa-manifest';
         manifestLink.rel = 'manifest';
         document.head.appendChild(manifestLink);
+      }
+      if (manifestLink.href && manifestLink.href.startsWith('blob:')) {
+        try { URL.revokeObjectURL(manifestLink.href); } catch (e) {}
       }
       manifestLink.href = URL.createObjectURL(blob);
     }
@@ -1703,7 +1639,7 @@
 
     window.downloadOfflineSW = function() {
       const swCode = [
-        "const CACHE_NAME = 'bocalandro-fetal-v10';",
+        "const CACHE_NAME = 'bocalandro-fetal-v21';",
         "const CORE_URLS = ['./', './index.html', 'https://cdn.tailwindcss.com'];",
         "self.addEventListener('install', event => {",
         "  self.skipWaiting();",
@@ -1766,12 +1702,16 @@
     };
 
     window.openInstallModal = function() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
-        return;
-      }
       document.getElementById('modal-install').classList.remove('hidden');
+    };
+    window.triggerNativeInstall = function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.finally(() => {
+        deferredInstallPrompt = null;
+        const btnNat = document.getElementById('btn-native-install');
+        if (btnNat) btnNat.classList.add('hidden');
+      });
     };
     window.closeInstallModal = function() {
       document.getElementById('modal-install').classList.add('hidden');
@@ -1902,20 +1842,27 @@
     }
 
     function copyTextSafe(text, msg) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(msg || 'Copiado');
-      } catch (e) {
-        showToast('No se pudo copiar automáticamente');
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copiado');
+        } catch (e) {
+          showToast('No se pudo copiar automáticamente');
+        }
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg || 'Copiado')).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
       }
     }
 
@@ -1951,6 +1898,25 @@
       const proxy = document.querySelector('.native-date-proxy[data-date-for="' + inputId + '"]');
       if (proxy) proxy.value = dateObj ? toISO(dateObj) : '';
     }
+
+    window.openNativeCalendar = function(inputId, ev) {
+      const proxy = document.querySelector('.native-date-proxy[data-date-for="' + inputId + '"]');
+      if (!proxy) return;
+      if (ev && ev.target === proxy) {
+        if (typeof proxy.showPicker === 'function') {
+          try { proxy.showPicker(); } catch (e) {}
+        }
+        return;
+      }
+      try {
+        if (typeof proxy.showPicker === 'function') {
+          proxy.showPicker();
+        } else {
+          proxy.focus();
+          proxy.click();
+        }
+      } catch (e) {}
+    };
 
     // =========================================================================
     // 3. MÓDULO DATACIÓN Y REDATACIÓN (FUM vs ECO 1T · FPP · MANUAL)
@@ -1996,7 +1962,8 @@
           fppPreview.textContent = 'Revisá la fecha de FPP';
         }
       } else if (fppPreview) {
-        fppPreview.textContent = 'Calcula la EG actual directo desde la FPP';
+        const rawFpp = (document.getElementById('input-fpp').value || '').trim();
+        fppPreview.textContent = rawFpp.length === 10 ? 'Fecha inválida' : '';
       }
 
       let gaFumDays = null;
@@ -2009,7 +1976,8 @@
           fumPreview.textContent = 'Revisá la fecha de FUM';
         }
       } else if (fumPreview) {
-        fumPreview.textContent = 'Opcional si solo tenés Eco 1T';
+        const rawFum = (document.getElementById('input-fum').value || '').trim();
+        fumPreview.textContent = rawFum.length === 10 ? 'Fecha inválida' : '';
       }
 
       let gaEcoDays = null;
@@ -2131,6 +2099,13 @@
         return;
       }
 
+      // Si se borraron manualmente todas las fechas (FUM, Eco 1T y FPP), volver a 0.0
+      if (state.gaSourceMode !== 'manual' && gaFumDays === null && gaEcoDays === null && gaFppDays === null) {
+        qWEl.value = '0';
+        qDEl.value = '0';
+        state.gaSourceMode = 'manual';
+      }
+
       // C) Modo EG Manual (incluye preset inicial 0.0)
       const w = Math.max(0, Math.min(43, parseInt(qWEl.value || '0', 10) || 0));
       const d = Math.max(0, Math.min(6, parseInt(qDEl.value || '0', 10) || 0));
@@ -2149,7 +2124,7 @@
         setText(resOrigin, 'SIN CARGAR');
         setAttr(resOrigin, 'data-tone', 'neutral');
         setHTML(resEgBig, '0.0 <span class="text-lg font-semibold text-zinc-400">sem</span>');
-        setText(resCompare, 'Cargá FUM, Eco 1T o FPP con números para evaluar redatación automática, o escribí la EG directo en la barra superior.');
+        setText(resCompare, '');
         resDatesGrid.classList.add('hidden');
       } else {
         const fumEst = addDays(refDate, -totDays);
@@ -2166,7 +2141,7 @@
         setText(resOrigin, 'EG MANUAL');
         setAttr(resOrigin, 'data-tone', 'info');
         setHTML(resEgBig, fmtGA(totDays) + ' <span class="text-lg font-semibold text-zinc-400">sem</span>');
-        setText(resCompare, 'Ingresada manualmente en el encabezado. FPP y FUM estimadas automáticamente según la fecha de cálculo.');
+        setText(resCompare, 'EG manual · FPP estimada.');
         resDatesGrid.classList.remove('hidden');
         setText(resFpp, formatDateAR(fppEst));
         resFumOpWrap.classList.remove('hidden');
@@ -2175,14 +2150,7 @@
       }
     }
 
-    window.nudgeEG = function(deltaDays) {
-      triggerHaptic(6);
-      const nextDays = Math.max(0, Math.min(43 * 7, (state.gaDays || 0) + deltaDays));
-      document.getElementById('quick-eg-w').value = Math.floor(nextDays / 7);
-      document.getElementById('quick-eg-d').value = nextDays % 7;
-      state.gaSourceMode = 'manual';
-      recalcAll();
-    };
+
 
     function computeTimeMachine() {
       const mBox = document.getElementById('milestones-box');
@@ -2205,6 +2173,7 @@
 
       // Fecha -> EG
       const tmDateVal = parseDateFlexible(document.getElementById('tm-date').value);
+      syncProxyCalendar('tm-date', tmDateVal);
       if (tmDateVal) {
         const dAt = diffDays(tmDateVal, fumBase);
         if (dAt >= 0 && dAt <= 320) setText(tmEgOut, 'EG ' + fmtGA(dAt) + ' sem');
@@ -2285,8 +2254,9 @@
       } else if (calcBio) {
         formulaEl.textContent = calcBio.label + ' (' + calcBio.efw + ' g)';
       } else {
+        if (state.efwSource === 'bio') manualInput.value = '';
         formulaEl.textContent = 'Hadlock 4 (DBP+CC+CA+LF) · auto cm→mm';
-        hintEl.textContent = 'Percentilo calculado para la EG actual de la barra superior.';
+        hintEl.textContent = '';
       }
 
       // Percentilo aislado de CA (Hadlock 1984)
@@ -2396,9 +2366,10 @@
       state.prevVisits.forEach((v, idx) => {
         const lbl = document.getElementById('prev-info-' + idx);
         if (lbl) {
+          const hasBoth = Boolean(parseDateFlexible(v.dateStr) && parseFloat(v.efw) > 50);
           lbl.textContent = v._gaDays
             ? 'EG ' + fmtGA(v._gaDays) + 's · p' + Math.round(v._pct)
-            : 'Completá fecha y PFE';
+            : (hasBoth ? (state.gaDays > 0 ? 'Fecha debe ser anterior (EG ≥14s)' : 'Cargá la EG actual arriba') : 'Completá fecha y PFE');
         }
       });
 
@@ -2407,10 +2378,8 @@
       document.querySelectorAll('.la-mode-btn').forEach(b => {
         setAttr(b, 'data-active', b.dataset.lamode === laMode ? 'true' : 'false');
       });
-      const laHint = document.getElementById('la-mode-hint');
       const laInp = document.getElementById('input-la-bvm');
-      if (laHint) setText(laHint, laMode === 'ila' ? 'Índice de Líquido Amniótico (ILA · normal 5 a 24 cm).' : 'Bolsillo Vertical Máximo (BVM · normal 2 a 8 cm).');
-      if (laInp) laInp.placeholder = laMode === 'ila' ? 'ILA ej. 14' : 'BVM ej. 4.5';
+      if (laInp) laInp.placeholder = laMode === 'ila' ? 'ILA (5–24)' : 'BVM (2–8)';
 
       const bvmRaw = parseFloat(laInp.value);
       const badgeLa = document.getElementById('badge-la');
@@ -2490,49 +2459,9 @@
         if (alertLa) alertLa.classList.add('hidden');
       }
 
-      // Vitalidad / LCF (opcional)
-      const lcfRaw = parseInt(document.getElementById('input-lcf-bpm').value, 10);
-      const badgeLcf = document.getElementById('badge-lcf');
+      // LCF (+ / -) independiente
       const alertLcf = document.getElementById('lcf-alert-box');
-      const btnLcfPos = document.getElementById('btn-lcf-pos');
-
-      if (!isNaN(lcfRaw) && lcfRaw >= 40 && lcfRaw <= 240) {
-        state.lcf.positivo = false;
-        setAttr(btnLcfPos, 'data-active', 'false');
-        let lcfStatus = 'Normal (' + lcfRaw + ' lpm)';
-        let lcfTone = 'ok';
-        let lcfAlert = '';
-        if (lcfRaw < 110) {
-          lcfStatus = 'Bradicardia (' + lcfRaw + ' lpm)';
-          lcfTone = 'danger';
-          lcfAlert = 'ALERTA BRADICARDIA FETAL (<110 lpm): descartar compresión funicular/hipoxia/DPPNI. Decúbito lateral izquierdo, evaluar CTG y conducta inmediata.';
-        } else if (lcfRaw > 160) {
-          lcfStatus = 'Taquicardia (' + lcfRaw + ' lpm)';
-          lcfTone = 'warn';
-          lcfAlert = 'ALERTA TAQUICARDIA FETAL (>160 lpm): descartar fiebre materna/corioamnionitis, deshidratación, fármacos (betamiméticos) o arritmia fetal.';
-        }
-        state.lcf = { bpm: lcfRaw, positivo: false, status: lcfStatus };
-        setBadge(badgeLcf, lcfStatus, lcfTone);
-        if (lcfAlert) {
-          alertLcf.textContent = lcfAlert;
-          alertLcf.className = lcfTone === 'danger'
-            ? 'text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed'
-            : 'text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-3.5 py-2.5 leading-relaxed';
-          alertLcf.classList.remove('hidden');
-        } else {
-          alertLcf.classList.add('hidden');
-        }
-      } else if (state.lcf && state.lcf.positivo) {
-        state.lcf = { bpm: null, positivo: true, status: 'LCF (+)' };
-        setAttr(btnLcfPos, 'data-active', 'true');
-        setBadge(badgeLcf, 'LCF (+)', 'ok');
-        if (alertLcf) alertLcf.classList.add('hidden');
-      } else {
-        state.lcf = { bpm: null, positivo: false, status: '' };
-        setAttr(btnLcfPos, 'data-active', 'false');
-        setBadge(badgeLcf, '—', 'neutral');
-        if (alertLcf) alertLcf.classList.add('hidden');
-      }
+      if (alertLcf) alertLcf.classList.toggle('hidden', state.lcf !== '-');
 
       // Placenta (opcional)
       const placAlert = document.getElementById('placenta-alert-box');
@@ -2553,22 +2482,22 @@
         return (
           '<div class="glass-inset rounded-2xl p-2.5 space-y-1.5">' +
             '<div class="grid grid-cols-12 gap-2 items-center">' +
-              '<div class="col-span-6 relative flex items-center">' +
-                '<input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA" value="' + (v.dateStr || '') + '" ' +
+              '<div class="col-span-12 sm:col-span-6 relative flex items-center">' +
+                '<input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA" value="' + escapeHTML(v.dateStr || '') + '" ' +
                   'oninput="updatePrevVisitDate(' + i + ', this)" onblur="blurPrevVisitDate(' + i + ', this)" ' +
                   'class="w-full h-11 rounded-xl glass-input pl-2.5 pr-10 text-xs font-semibold tabular" />' +
                 '<div class="absolute right-0.5 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400">' +
                   '<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>' +
-                  '<input type="date" tabindex="-1" onchange="pickPrevVisitCal(' + i + ', this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />' +
+                  '<input type="date" tabindex="-1" onclick="if(this.showPicker)try{this.showPicker()}catch(e){}" onchange="pickPrevVisitCal(' + i + ', this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />' +
                 '</div>' +
               '</div>' +
-              '<div class="col-span-4 relative">' +
-                '<input type="number" inputmode="numeric" placeholder="PFE g" value="' + (v.efw || '') + '" ' +
+              '<div class="col-span-9 sm:col-span-4 relative">' +
+                '<input type="number" inputmode="numeric" placeholder="PFE g" value="' + escapeHTML(v.efw || '') + '" ' +
                   'oninput="updatePrevVisitEfw(' + i + ', this.value)" ' +
                   'class="w-full h-11 rounded-xl glass-input pl-2.5 pr-6 text-xs font-semibold tabular" />' +
                 '<span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-zinc-400">g</span>' +
               '</div>' +
-              '<div class="col-span-2 flex justify-end">' +
+              '<div class="col-span-3 sm:col-span-2 flex justify-end">' +
                 '<button type="button" onclick="removePrevVisit(' + i + ')" class="w-10 h-10 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center" title="Quitar">✕</button>' +
               '</div>' +
             '</div>' +
@@ -2585,6 +2514,7 @@
       computeBiometry();
       computeDoppler();
       buildHCText();
+      saveDraftToStorage();
     };
     window.blurPrevVisitDate = function(idx, inputEl) {
       const expanded = expandShortYear(inputEl.value);
@@ -2594,6 +2524,7 @@
         computeBiometry();
         computeDoppler();
         buildHCText();
+        saveDraftToStorage();
       }
     };
     window.pickPrevVisitCal = function(idx, isoVal) {
@@ -2604,6 +2535,7 @@
         computeBiometry();
         computeDoppler();
         buildHCText();
+        saveDraftToStorage();
       }
     };
     window.updatePrevVisitEfw = function(idx, val) {
@@ -2611,6 +2543,7 @@
       computeBiometry();
       computeDoppler();
       buildHCText();
+      saveDraftToStorage();
     };
     window.removePrevVisit = function(idx) {
       state.prevVisits.splice(idx, 1);
@@ -2756,18 +2689,18 @@
       const ctg = document.getElementById('dop-ctg').value;
 
       const dop = {
-        auPi: isNaN(auPi) ? null : auPi,
+        auPi: (!isNaN(auPi) && auPi > 0) ? auPi : null,
         auPct: null,
         auFlow,
-        acmPi: isNaN(acmPi) ? null : acmPi,
+        acmPi: (!isNaN(acmPi) && acmPi > 0) ? acmPi : null,
         acmPct: null,
-        acmPsv: isNaN(acmPsv) ? null : acmPsv,
+        acmPsv: (!isNaN(acmPsv) && acmPsv > 0) ? acmPsv : null,
         mom: null,
         rcp: null,
         rcpPct: null,
         utaMean: null,
         utaPct: null,
-        dvPi: isNaN(dvPi) ? null : dvPi,
+        dvPi: (!isNaN(dvPi) && dvPi > 0) ? dvPi : null,
         dvPct: null,
         dvFlow,
         ctg
@@ -2841,8 +2774,10 @@
 
       // Arterias Uterinas
       const utaEl = document.getElementById('readout-uta');
-      if (!isNaN(utaR) || !isNaN(utaL)) {
-        dop.utaMean = (!isNaN(utaR) && !isNaN(utaL)) ? (utaR + utaL) / 2 : (!isNaN(utaR) ? utaR : utaL);
+      const uR = (!isNaN(utaR) && utaR > 0) ? utaR : null;
+      const uL = (!isNaN(utaL) && utaL > 0) ? utaL : null;
+      if (uR !== null || uL !== null) {
+        dop.utaMean = (uR !== null && uL !== null) ? (uR + uL) / 2 : (uR !== null ? uR : uL);
         if (hasGA) {
           const ref = utaRef(gaW);
           dop.utaPct = normalCDF((dop.utaMean - ref.mean) / ref.sd);
@@ -2973,7 +2908,7 @@
       const sflt1 = parseFloat(document.getElementById('input-sflt1').value);
       const plgf = parseFloat(document.getElementById('input-plgf').value);
       const ratioEl = document.getElementById('ratio-plgf-res');
-      if (!isNaN(sflt1) && !isNaN(plgf) && plgf > 0) {
+      if (!isNaN(sflt1) && sflt1 > 0 && !isNaN(plgf) && plgf > 0) {
         const ratio = sflt1 / plgf;
         let interp = '';
         let col = 'text-zinc-600 dark:text-zinc-300';
@@ -3028,24 +2963,31 @@
       updatePEIMC(false);
       const maj = Array.from(document.querySelectorAll('.pe-maj:checked')).map(c => c.value);
       const mod = Array.from(document.querySelectorAll('.pe-mod:checked')).map(c => c.value);
-      const tas = parseFloat(document.getElementById('pe-tas').value);
-      const tad = parseFloat(document.getElementById('pe-tad').value);
-      const utaIn = parseFloat(document.getElementById('pe-uta-1t').value);
+      const tasRaw = parseFloat(document.getElementById('pe-tas').value);
+      const tadRaw = parseFloat(document.getElementById('pe-tad').value);
+      const tas = (!isNaN(tasRaw) && tasRaw > 40 && tasRaw < 300) ? tasRaw : NaN;
+      const tad = (!isNaN(tadRaw) && tadRaw > 20 && tadRaw < 200) ? tadRaw : NaN;
+      const utaInRaw = parseFloat(document.getElementById('pe-uta-1t').value);
+      const utaIn = (!isNaN(utaInRaw) && utaInRaw > 0) ? utaInRaw : NaN;
       const uta1t = !isNaN(utaIn) ? utaIn : (state.gaDays > 0 && state.gaDays <= 16 * 7 ? dopUtaMean : null);
-      const plgf1t = parseFloat(document.getElementById('pe-plgf-1t').value);
+      const plgf1tRaw = parseFloat(document.getElementById('pe-plgf-1t').value);
+      const plgf1t = (!isNaN(plgf1tRaw) && plgf1tRaw > 0) ? plgf1tRaw : NaN;
 
-      const hasInput = maj.length > 0 || mod.length > 0 || (!isNaN(tas) && !isNaN(tad)) || uta1t !== null || !isNaN(plgf1t);
+      const validTA = !isNaN(tas) && !isNaN(tad) && tas > tad;
+      const hasInput = maj.length > 0 || mod.length > 0 || validTA || uta1t !== null || !isNaN(plgf1t);
       const badge = document.getElementById('pe1t-badge');
       const resEl = document.getElementById('pe1t-res');
 
       if (!hasInput) {
         state.pe1t = { evaluated: false, tam: null, risk: '', plan: '', details: [] };
         setBadge(badge, 'Sin evaluar', 'neutral');
-        resEl.innerHTML = 'Marcá factores de riesgo y/o cargá TA, IP UtA 1T y PlGF para definir riesgo y esquema profiláctico (&lt;16 semanas).';
+        resEl.innerHTML = (!isNaN(tas) && !isNaN(tad) && tas <= tad)
+          ? '<span class="font-semibold text-amber-700 dark:text-amber-300">Revisá la TA: la TAS debe ser mayor que la TAD.</span>'
+          : 'Marcá factores de riesgo y/o cargá TA, IP UtA 1T y PlGF para definir riesgo y esquema profiláctico (&lt;16 semanas).';
         return;
       }
 
-      const tam = (!isNaN(tas) && !isNaN(tad)) ? (tas + 2 * tad) / 3 : null;
+      const tam = validTA ? (tas + 2 * tad) / 3 : null;
       const reasons = [];
       if (maj.length > 0) reasons.push('Mayor (' + maj.join(', ') + ')');
       if (mod.length > 0) reasons.push('Moderados: ' + mod.join(', '));
@@ -3057,13 +2999,18 @@
       const isFASGO = state.protocol === 'fasgo';
       const aasDose = isFASGO ? 'AAS 100–150 mg/noche VO' : 'AAS 150 mg/noche VO';
 
+      const metricsParts = [];
+      if (tam !== null) metricsParts.push('<strong>TAM:</strong> ' + tam.toFixed(1) + ' mmHg');
+      if (uta1t !== null) metricsParts.push('<strong>IP UtA 1T:</strong> ' + uta1t.toFixed(2));
+      const metricsHtml = metricsParts.length > 0 ? ('<div>' + metricsParts.join(' · ') + '</div>') : '';
+
       if (highRisk) {
         setBadge(badge, 'ALTO RIESGO · Indicar AAS', 'danger');
         const plan = 'Iniciar ' + aasDose + ' antes de las 16 semanas (ideal 11–14s) hasta las 36 semanas.' + (isFASGO ? ' Asociar Calcio 1–1.5 g/día si baja ingesta láctea.' : ' Control de crecimiento y Doppler UtA en 2T.');
         state.pe1t = { evaluated: true, tam, risk: 'Alto riesgo PE', plan, details: reasons };
         resEl.innerHTML =
           '<div class="font-bold text-rose-700 dark:text-rose-300">ALTO RIESGO DE PREECLAMPSIA PRECOZ</div>' +
-          (tam !== null ? '<div><strong>TAM:</strong> ' + tam.toFixed(1) + ' mmHg' + (uta1t !== null ? ' · <strong>IP UtA 1T:</strong> ' + uta1t.toFixed(2) : '') + '</div>' : '') +
+          metricsHtml +
           '<div><strong>Criterios:</strong> ' + reasons.join(' · ') + '</div>' +
           '<div class="pt-1 font-semibold text-zinc-900 dark:text-white">' + plan + '</div>';
       } else {
@@ -3072,7 +3019,7 @@
         state.pe1t = { evaluated: true, tam, risk: 'Bajo riesgo PE', plan, details: reasons };
         resEl.innerHTML =
           '<div class="font-bold text-emerald-700 dark:text-emerald-400">BAJO RIESGO DE PREECLAMPSIA</div>' +
-          (tam !== null ? '<div><strong>TAM:</strong> ' + tam.toFixed(1) + ' mmHg' + (uta1t !== null ? ' · <strong>IP UtA 1T:</strong> ' + uta1t.toFixed(2) : '') + '</div>' : '') +
+          metricsHtml +
           '<div>' + plan + '</div>';
       }
     }
@@ -3092,15 +3039,15 @@
           '<div class="grid grid-cols-2 gap-3">' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">PFE (g)</label>' +
-              '<input id="tw-' + id + '-efw" type="number" inputmode="numeric" placeholder="1400" oninput="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
+              '<input id="tw-' + id + '-efw" type="number" inputmode="numeric" placeholder="1400" oninput="computeTwins(); updateTabDots(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">BVM líquido (cm)</label>' +
-              '<input id="tw-' + id + '-bvm" type="number" inputmode="decimal" step="0.1" placeholder="4.5" oninput="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
+              '<input id="tw-' + id + '-bvm" type="number" inputmode="decimal" step="0.1" placeholder="4.5" oninput="computeTwins(); updateTabDots(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">Vejiga</label>' +
-              '<select id="tw-' + id + '-blad" onchange="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
+              '<select id="tw-' + id + '-blad" onchange="computeTwins(); updateTabDots(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
                 '<option value="visible">Visible normal</option>' +
                 '<option value="grande">Distendida</option>' +
                 '<option value="ausente">No visible</option>' +
@@ -3108,7 +3055,7 @@
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">Flujo AU</label>' +
-              '<select id="tw-' + id + '-au" onchange="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
+              '<select id="tw-' + id + '-au" onchange="computeTwins(); updateTabDots(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
                 '<option value="normal">Positivo normal</option>' +
                 '<option value="intermitente">FDFA/R intermitente</option>' +
                 '<option value="ausente">Ausente/Reverso persist.</option>' +
@@ -3116,11 +3063,11 @@
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">VPS-ACM (cm/s)</label>' +
-              '<input id="tw-' + id + '-psv" type="number" inputmode="decimal" step="0.1" placeholder="38" oninput="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
+              '<input id="tw-' + id + '-psv" type="number" inputmode="decimal" step="0.1" placeholder="38" oninput="computeTwins(); updateTabDots(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-3 text-sm font-semibold tabular" />' +
             '</div>' +
             '<div>' +
               '<label class="block text-[11px] font-semibold text-zinc-500 mb-1">DV / Hidrops</label>' +
-              '<select id="tw-' + id + '-crit" onchange="computeTwins(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
+              '<select id="tw-' + id + '-crit" onchange="computeTwins(); updateTabDots(); buildHCText(); saveDraftToStorage();" class="w-full h-10 rounded-xl glass-input px-2.5 text-xs font-semibold">' +
                 '<option value="normal">DV normal · Sin hidrops</option>' +
                 '<option value="dv">DV patológico</option>' +
                 '<option value="hidrops">Hidrops fetal</option>' +
@@ -3179,13 +3126,14 @@
         const psv = parseFloat(document.getElementById('tw-' + id + '-psv').value);
         const crit = document.getElementById('tw-' + id + '-crit').value;
 
-        const pct = (!isNaN(efw) && efw > 50 && gaW >= 14) ? hadlockPct(efw, gaW) : null;
+        const validEfw = (!isNaN(efw) && efw > 50 && efw < 7000) ? Math.round(efw) : null;
+        const pct = (validEfw !== null && gaW >= 14) ? hadlockPct(validEfw, gaW) : null;
         const mom = (!isNaN(psv) && psv > 0 && gaW >= 18) ? psv / mariExpectedPSV(gaW) : null;
 
         const pctBadge = document.getElementById('tw-' + id + '-pct');
         if (pctBadge) {
           if (pct !== null) setBadge(pctBadge, 'p' + Math.round(pct), pct < 10 ? 'warn' : 'ok');
-          else if (!isNaN(efw) && efw > 50) setBadge(pctBadge, 'Cargar EG', 'warn');
+          else if (validEfw !== null) setBadge(pctBadge, 'Cargar EG', 'warn');
           else setBadge(pctBadge, 'PFE —', 'neutral');
         }
         const momEl = document.getElementById('tw-' + id + '-mom');
@@ -3193,7 +3141,7 @@
           momEl.textContent = mom !== null ? ('VPS-ACM: ' + mom.toFixed(2) + ' MoM') : 'VPS-ACM: —';
           momEl.className = mom !== null && (mom >= 1.5 || mom <= 1.0) ? 'text-[11px] font-bold text-amber-600 dark:text-amber-400' : 'text-[11px] font-semibold text-zinc-400';
         }
-        return { id, efw: isNaN(efw) ? null : efw, pct, bvm: isNaN(bvm) ? null : bvm, blad, au, psv: isNaN(psv) ? null : psv, mom, crit };
+        return { id, efw: validEfw, pct, bvm: (!isNaN(bvm) && bvm >= 0) ? bvm : null, blad, au, psv: (!isNaN(psv) && psv > 0) ? psv : null, mom, crit };
       };
 
       const A = readTwin('A');
@@ -3222,8 +3170,10 @@
       let quintero = null;
       if (state.chorio === 'bi') {
         qEl.textContent = 'No aplica (Bicorial)';
+        qEl.className = 'text-sm font-bold text-zinc-400 block mt-1';
       } else if (state.amnion === 'mono') {
         qEl.textContent = 'No aplica (Monoamniótico)';
+        qEl.className = 'text-sm font-bold text-zinc-400 block mt-1';
       } else if (A.bvm !== null && B.bvm !== null) {
         const poliCut = (gaW > 0 && gaW < 20) ? 8 : 10;
         const donor = A.bvm <= B.bvm ? A : B;
@@ -3250,6 +3200,7 @@
       let gratacos = null;
       if (state.chorio === 'bi') {
         gEl.textContent = 'No aplica (Bicorial)';
+        gEl.className = 'text-sm font-bold text-zinc-400 block mt-1';
       } else if (A.efw && B.efw) {
         const small = A.efw <= B.efw ? A : B;
         const hasRcius = (small.pct !== null && small.pct < 10) || (disc !== null && disc >= 25);
@@ -3273,6 +3224,7 @@
       let taps = null;
       if (state.chorio === 'bi') {
         tEl.textContent = 'No aplica (Bicorial)';
+        tEl.className = 'text-sm font-bold text-zinc-400 block mt-1';
       } else if (A.mom !== null && B.mom !== null) {
         const hi = Math.max(A.mom, B.mom);
         const lo = Math.min(A.mom, B.mom);
@@ -3362,14 +3314,15 @@
         setAttr(b, 'data-active', parseInt(b.dataset.isodose, 10) === mcgMin ? 'true' : 'false');
       });
       setText(document.getElementById('iso-drip-out'), 'BIC: ' + mlh + ' ml/h · Macrogotero: ' + gtts + ' gotas/min');
+      saveDraftToStorage();
     };
 
     function updateTabDots() {
       const d = state.doppler || {};
       const hasData = {
         datacion: state.gaDays > 0,
-        biometria: Boolean(state.efw || (state.la && (state.la.bvm !== null || state.la.adecuado)) || state.presentacion || (state.lcf && (state.lcf.bpm !== null || state.lcf.positivo)) || state.placenta),
-        doppler: Boolean(d.auPi !== null || d.acmPi !== null || d.utaMean !== null || d.dvPi !== null || d.auFlow !== 'presente' || d.dvFlow !== 'presente' || d.ctg === 'patologico' || state.plgf.ratio !== null || state.pe1t.evaluated),
+        biometria: Boolean(state.efw || (state.bio && (state.bio.dbp || state.bio.cc || state.bio.ca || state.bio.lf)) || (state.la && (state.la.bvm !== null || state.la.adecuado)) || state.presentacion || Boolean(state.lcf) || state.placenta),
+        doppler: Boolean(d.auPi != null || d.acmPi != null || d.acmPsv != null || d.utaMean != null || d.dvPi != null || (d.auFlow && d.auFlow !== 'presente') || (d.dvFlow && d.dvFlow !== 'presente') || d.ctg === 'patologico' || state.plgf.ratio !== null || state.pe1t.evaluated),
         gemelares: Boolean(state.twins && state.twins.hasData),
         guardia: Boolean(state.bishop > 0 || state.cervix !== null || Array.from(document.querySelectorAll('.mg-tox')).some(c => c.checked))
       };
@@ -3542,7 +3495,7 @@
     };
 
     function renderGuardiaGuide() {
-      document.querySelectorAll('.guide-btn').forEach(b => {
+      document.querySelectorAll('.guide-btn[data-guide]').forEach(b => {
         setAttr(b, 'data-active', b.dataset.guide === state.activeGuide ? 'true' : 'false');
       });
       const g = GUARDIA_GUIDES[state.activeGuide];
@@ -3565,143 +3518,130 @@
     // =========================================================================
     function buildHCText() {
       const lines = [];
-      const isPase = state.textProfile === 'pase';
-      const isWA = state.textProfile === 'wa';
-      const isEco = state.textProfile === 'eco';
-      const pref = isPase ? '• ' : '';
-      if (isEco && (state.gaDays > 0 || state.efw || state.presentacion)) {
-        lines.push('ECOGRAFÍA OBSTÉTRICA · HCB (' + formatDateAR(new Date()) + ')');
-      }
+      const refDate = parseDateFlexible(document.getElementById('input-ref-date').value) || new Date();
 
-      // 1. Edad gestacional (solo si es > 0)
+      // 1. Edad gestacional
       if (state.gaDays > 0) {
-        let egLine = 'EG: ' + fmtGA(state.gaDays) + ' sem';
-        if (state.gaOrigin === 'FUM') egLine += ' (por FUM)';
-        else if (state.gaOrigin === 'ECO 1T') egLine += ' (por ECO 1T)';
-        else if (state.gaOrigin === 'FPP') egLine += ' (por FPP)';
+        let egLine = 'EG: ' + fmtGA(state.gaDays) + ' SEM';
+        if (state.gaOrigin === 'FUM') egLine += ' (POR FUM)';
+        else if (state.gaOrigin === 'ECO 1T') egLine += ' (POR ECO 1T)';
+        else if (state.gaOrigin === 'FPP') egLine += ' (POR FPP)';
         if (state.fppDate) egLine += ' · FPP: ' + formatDateAR(state.fppDate);
-        if (state.fumOpDate && state.gaOrigin === 'ECO 1T') egLine += ' · FUM op: ' + formatDateAR(state.fumOpDate);
-        lines.push((isWA ? '*Bocalandro Fetal*\n' : '') + pref + egLine);
+        if (state.fumOpDate && state.gaOrigin === 'ECO 1T') egLine += ' · FUM OP: ' + formatDateAR(state.fumOpDate);
+        lines.push(egLine);
       }
 
       // 2. PFE / Biometría
       if (state.efw) {
-        let bioLine = 'PFE: ' + state.efw + ' g';
+        let bioLine = 'PFE: ' + state.efw + ' G';
         if (state.efwPct !== null) {
-          bioLine += ' (p' + (state.efwPct < 1 ? '<1' : state.efwPct > 99 ? '>99' : Math.round(state.efwPct)) + ' Hadlock · ' + state.efwClass + ')';
+          bioLine += ' (P' + (state.efwPct < 1 ? '<1' : state.efwPct > 99 ? '>99' : Math.round(state.efwPct)) + ' HADLOCK · ' + state.efwClass + ')';
         }
         const bParts = [];
-        if (state.bio.dbp) bParts.push('DBP ' + Math.round(state.bio.dbp) + 'mm');
-        if (state.bio.cc) bParts.push('CC ' + Math.round(state.bio.cc) + 'mm');
-        if (state.bio.ca) bParts.push('CA ' + Math.round(state.bio.ca) + 'mm' + (state.caPct !== null ? ' (p' + Math.round(state.caPct) + ')' : ''));
-        if (state.bio.lf) bParts.push('LF ' + Math.round(state.bio.lf) + 'mm');
+        if (state.bio.dbp) bParts.push('DBP ' + Math.round(state.bio.dbp) + 'MM');
+        if (state.bio.cc) bParts.push('CC ' + Math.round(state.bio.cc) + 'MM');
+        if (state.bio.ca) bParts.push('CA ' + Math.round(state.bio.ca) + 'MM' + (state.caPct !== null ? ' (P' + Math.round(state.caPct) + ')' : ''));
+        if (state.bio.lf) bParts.push('LF ' + Math.round(state.bio.lf) + 'MM');
         if (bParts.length > 0) bioLine += ' [' + bParts.join(', ') + ']';
-        if (state.maxDrop > 50) bioLine += ' · Alerta caída ' + state.maxDrop + 'p';
-        lines.push(pref + bioLine);
+        if (state.maxDrop > 50) bioLine += ' · ALERTA CAÍDA ' + state.maxDrop + 'P';
+        lines.push(bioLine);
+      } else if (state.bio && state.bio.ca) {
+        lines.push('CA: ' + Math.round(state.bio.ca) + 'MM' + (state.caPct !== null ? ' (P' + Math.round(state.caPct) + ' HADLOCK)' : ''));
       }
 
-      // 2B. Vitalidad / LCF (opcional)
-      if (state.lcf && state.lcf.bpm !== null) {
-        lines.push(pref + 'LCF: ' + state.lcf.bpm + ' LPM (' + state.lcf.status + ')');
-      } else if (state.lcf && state.lcf.positivo) {
-        lines.push(pref + 'LCF: (+)');
-      }
+      // 2B. LCF (+ / -)
+      if (state.lcf === '+') lines.push('LCF: (+)');
+      else if (state.lcf === '-') lines.push('LCF: NEGATIVO');
 
       // 2C. Líquido Amniótico (LA)
       if (state.la && state.la.bvm !== null) {
-        lines.push(pref + 'LA: ' + (state.la.mode === 'ila' ? 'ILA ' : 'BVM ') + state.la.bvm.toFixed(1) + ' cm (' + state.la.status + ')');
+        lines.push('LA: ' + (state.la.mode === 'ila' ? 'ILA ' : 'BVM ') + state.la.bvm.toFixed(1) + ' CM (' + state.la.status + ')');
       } else if (state.la && state.la.adecuado) {
-        lines.push(pref + 'LA: ADECUADO');
+        lines.push('LA: ADECUADO');
       }
 
-      // 2D. Placenta (opcional)
+      // 2D. Placenta
       if (state.placenta) {
-        lines.push(pref + 'PLACENTA: ' + state.placenta);
+        lines.push('PLACENTA: ' + state.placenta);
       }
 
       // 3. Doppler & RCIU
       const d = state.doppler || {};
       const dopParts = [];
-      if (d.auPi !== null || d.auFlow !== 'presente') {
+      if (d.auPi != null || (d.auFlow && d.auFlow !== 'presente')) {
         let s = 'AU';
-        if (d.auPi !== null) s += ' IP ' + d.auPi.toFixed(2) + (d.auPct !== null ? ' (p' + Math.round(d.auPct) + ')' : '');
+        if (d.auPi != null) s += ' IP ' + d.auPi.toFixed(2) + (d.auPct != null ? ' (P' + Math.round(d.auPct) + ')' : '');
         if (d.auFlow && d.auFlow !== 'presente') s += ' ' + d.auFlow.toUpperCase();
         dopParts.push(s);
       }
-      if (d.acmPi !== null) dopParts.push('ACM IP ' + d.acmPi.toFixed(2) + (d.acmPct !== null ? ' (p' + Math.round(d.acmPct) + ')' : ''));
-      if (d.rcp !== null) dopParts.push('RCP ' + d.rcp.toFixed(2) + (d.rcpPct !== null ? ' (p' + Math.round(d.rcpPct) + ')' : ''));
-      if (d.mom !== null) dopParts.push('VPS-ACM ' + d.acmPsv + ' cm/s (' + d.mom.toFixed(2) + ' MoM)');
-      if (d.utaMean !== null) dopParts.push('UtA med ' + d.utaMean.toFixed(2) + (d.utaPct !== null ? ' (p' + Math.round(d.utaPct) + ')' : ''));
-      if (d.dvPi !== null || d.dvFlow !== 'presente') {
+      if (d.acmPi != null) dopParts.push('ACM IP ' + d.acmPi.toFixed(2) + (d.acmPct != null ? ' (P' + Math.round(d.acmPct) + ')' : ''));
+      if (d.rcp != null) dopParts.push('RCP ' + d.rcp.toFixed(2) + (d.rcpPct != null ? ' (P' + Math.round(d.rcpPct) + ')' : ''));
+      if (d.mom != null) dopParts.push('VPS-ACM ' + d.acmPsv + ' CM/S (' + d.mom.toFixed(2) + ' MOM)');
+      if (d.utaMean != null) dopParts.push('UTA MED ' + d.utaMean.toFixed(2) + (d.utaPct != null ? ' (P' + Math.round(d.utaPct) + ')' : ''));
+      if (d.dvPi != null || (d.dvFlow && d.dvFlow !== 'presente')) {
         let s = 'DV';
-        if (d.dvPi !== null) s += ' IP ' + d.dvPi.toFixed(2) + (d.dvPct !== null ? ' (p' + Math.round(d.dvPct) + ')' : '');
-        if (d.dvFlow && d.dvFlow !== 'presente') s += ' onda a ' + d.dvFlow.toUpperCase();
+        if (d.dvPi != null) s += ' IP ' + d.dvPi.toFixed(2) + (d.dvPct != null ? ' (P' + Math.round(d.dvPct) + ')' : '');
+        if (d.dvFlow && d.dvFlow !== 'presente') s += ' ONDA A ' + d.dvFlow.toUpperCase();
         dopParts.push(s);
       }
       if (d.ctg === 'patologico') dopParts.push('CTG PATOLÓGICO');
 
-      if (dopParts.length > 0) lines.push(pref + 'Doppler: ' + dopParts.join(' · '));
+      if (dopParts.length > 0) lines.push('DOPPLER: ' + dopParts.join(' · '));
       if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal') {
         const nextSuffix = state.nextControl ? (' · ' + state.nextControl) : '';
-        lines.push(pref + (isWA ? '*' + state.rciuStage + '*: ' : state.rciuStage + '. ') + state.rciuConduct + nextSuffix);
+        lines.push(state.rciuStage + '. ' + state.rciuConduct + nextSuffix);
       }
 
       // 4. sFlt-1/PlGF & PE 1T
       if (state.plgf.ratio !== null) {
-        lines.push(pref + 'sFlt-1/PlGF: ' + state.plgf.ratio.toFixed(1) + ' (' + state.plgf.sflt1 + '/' + state.plgf.plgf + ')');
+        lines.push('SFLT-1/PLGF: ' + state.plgf.ratio.toFixed(1) + ' (' + state.plgf.sflt1 + '/' + state.plgf.plgf + ')');
       }
       if (state.pe1t.evaluated) {
-        lines.push(pref + 'Cribado PE 1T: ' + state.pe1t.risk + (state.pe1t.tam ? ' (TAM ' + state.pe1t.tam.toFixed(0) + ' mmHg)' : '') + ' · ' + state.pe1t.plan);
+        lines.push('CRIBADO PE 1T: ' + state.pe1t.risk + (state.pe1t.tam ? ' (TAM ' + state.pe1t.tam.toFixed(0) + ' MMHG)' : '') + ' · ' + state.pe1t.plan);
       }
 
       // 5. Gemelares
       if (state.twins.hasData) {
         const tipo = state.chorio === 'bi' ? 'BC-BA' : (state.amnion === 'mono' ? 'MC-MA' : 'MC-BA');
-        const tParts = ['Gemelar ' + tipo];
-        if (state.twins.A && state.twins.A.efw) tParts.push('Feto A ' + state.twins.A.efw + 'g' + (state.twins.A.pct ? ' (p' + Math.round(state.twins.A.pct) + ')' : ''));
-        if (state.twins.B && state.twins.B.efw) tParts.push('Feto B ' + state.twins.B.efw + 'g' + (state.twins.B.pct ? ' (p' + Math.round(state.twins.B.pct) + ')' : ''));
-        if (state.twins.disc !== null) tParts.push('Disc. ' + state.twins.disc.toFixed(1) + '%');
+        const tParts = ['GEMELAR ' + tipo];
+        if (state.twins.A && state.twins.A.efw) tParts.push('FETO A ' + state.twins.A.efw + 'G' + (state.twins.A.pct ? ' (P' + Math.round(state.twins.A.pct) + ')' : ''));
+        if (state.twins.B && state.twins.B.efw) tParts.push('FETO B ' + state.twins.B.efw + 'G' + (state.twins.B.pct ? ' (P' + Math.round(state.twins.B.pct) + ')' : ''));
+        if (state.twins.disc !== null) tParts.push('DISC. ' + state.twins.disc.toFixed(1) + '%');
         if (state.twins.quintero && !state.twins.quintero.startsWith('No aplica') && !state.twins.quintero.startsWith('Sin criterios')) {
           tParts.push('STFF ' + state.twins.quintero);
         }
         if (state.twins.gratacos && !state.twins.gratacos.startsWith('No aplica') && !state.twins.gratacos.startsWith('Sin criterios')) {
-          tParts.push('RCIUs ' + state.twins.gratacos);
+          tParts.push('RCIUS ' + state.twins.gratacos);
         }
         if (state.twins.taps && state.twins.taps.startsWith('SOSPECHA')) {
           tParts.push(state.twins.taps);
         }
-        lines.push(pref + tParts.join(' · '));
+        lines.push(tParts.join(' · '));
       }
 
-      // 6. Guardia (solo si se cargó Bishop > 0, Cervicometría o alerta MgSO4)
+      // 6. Guardia
       const gParts = [];
-      if (state.bishop > 0) gParts.push('Bishop ' + state.bishop + '/13');
-      if (state.cervix !== null) gParts.push('Cervicometría ' + state.cervix + ' mm');
+      if (state.bishop > 0) gParts.push('BISHOP ' + state.bishop + '/13');
+      if (state.cervix !== null) gParts.push('CERVICOMETRÍA ' + state.cervix + ' MM');
       const anyMgTox = Array.from(document.querySelectorAll('.mg-tox')).some(c => c.checked);
-      if (anyMgTox) gParts.push('ALERTA TOXICIDAD MgSO4 (suspender + Gluconato Ca 10%)');
-      if (gParts.length > 0) lines.push(pref + 'Guardia: ' + gParts.join(' · '));
+      if (anyMgTox) gParts.push('ALERTA TOXICIDAD MGSO4 (SUSPENDER + GLUCONATO CA 10%)');
+      if (gParts.length > 0) lines.push('GUARDIA: ' + gParts.join(' · '));
 
       if (lines.length > 0 || state.presentacion) {
-        const baseIdx = isEco ? 1 : 0;
-        const insertIdx = baseIdx + (state.gaDays > 0 ? 1 : 0);
-        lines.splice(insertIdx, 0, pref + 'PRESENTACIÓN: ' + (state.presentacion || ''));
+        const insertIdx = state.gaDays > 0 ? 1 : 0;
+        lines.splice(insertIdx, 0, 'PRESENTACIÓN: ' + (state.presentacion || ''));
+        lines.unshift('ECO OBSTÉTRICA (' + formatDateAR(refDate) + ')');
       }
 
       const finalTxt = lines.length > 0
         ? lines.join('\n').toUpperCase()
-        : 'CARGÁ DATOS EN CUALQUIER PESTAÑA PARA GENERAR EL TEXTO LIMPIO DE EVOLUCIÓN HC O PASE.';
+        : 'CARGÁ DATOS PARA GENERAR LA EVOLUCIÓN.';
 
       const ta = document.getElementById('hc-textarea');
       if (ta) ta.value = finalTxt;
       const pBody = document.getElementById('print-body');
       if (pBody) pBody.textContent = finalTxt;
       return finalTxt;
-    }
-
-    function updateProfileButtons() {
-      document.querySelectorAll('.prof-btn').forEach(b => {
-        setAttr(b, 'data-active', b.dataset.profile === state.textProfile ? 'true' : 'false');
-      });
     }
 
     // =========================================================================
@@ -3777,11 +3717,7 @@
       const idTxt = (idEl.value || '').trim() || ('Paciente #' + (state.paseItems.length + 1));
       const noteTxt = (noteEl.value || '').trim();
 
-      const prevProf = state.textProfile;
-      state.textProfile = 'hc';
       const rawSummary = buildHCText();
-      state.textProfile = prevProf;
-      buildHCText();
 
       const summary = rawSummary.startsWith('CARGÁ DATOS') ? '' : rawSummary.replace(/\n+/g, ' · ');
       if (!summary && !noteTxt) {
@@ -3816,6 +3752,10 @@
 
     function printClinicalReport() {
       const txt = buildHCText();
+      if (txt.startsWith('CARGÁ DATOS')) {
+        showToast('Cargá al menos un dato para imprimir');
+        return;
+      }
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
@@ -3938,7 +3878,7 @@
     }
 
     function clearDatingInputs() {
-      ['input-fum', 'input-us-date', 'input-lcc', 'input-us-w', 'input-us-d', 'input-fpp'].forEach(id => {
+      ['input-fum', 'input-us-date', 'input-lcc', 'input-us-w', 'input-us-d', 'input-fpp', 'tm-date', 'tm-w', 'tm-d'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -3965,7 +3905,7 @@
       state.gaSourceMode = 'manual';
 
       // Biometría y velocidad
-      ['input-efw-manual', 'input-la-bvm', 'input-lcf-bpm', 'bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => {
+      ['input-efw-manual', 'input-la-bvm', 'bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -3974,7 +3914,7 @@
       state.caPct = null;
       state.presentacion = '';
       state.nextControl = '';
-      state.lcf = { bpm: null, positivo: false, status: '' };
+      state.lcf = '';
       state.placenta = '';
       state.prevVisits = [];
       renderPrevVisits();
@@ -4014,6 +3954,9 @@
       document.querySelectorAll('.pres-btn').forEach(btn => {
         setAttr(btn, 'data-active', btn.dataset.pres === state.presentacion ? 'true' : 'false');
       });
+      document.querySelectorAll('.lcf-btn').forEach(btn => {
+        setAttr(btn, 'data-active', btn.dataset.lcf === state.lcf ? 'true' : 'false');
+      });
       document.querySelectorAll('.plac-btn').forEach(btn => {
         setAttr(btn, 'data-active', btn.dataset.plac === state.placenta ? 'true' : 'false');
       });
@@ -4030,7 +3973,7 @@
           efwSource: state.efwSource,
           laMode: (state.la && state.la.mode) || 'bvm',
           laAdecuado: Boolean(state.la && state.la.adecuado),
-          lcfPositivo: Boolean(state.lcf && state.lcf.positivo),
+          lcf: state.lcf || '',
           presentacion: state.presentacion || '',
           placenta: state.placenta || '',
           chorio: state.chorio,
@@ -4039,7 +3982,6 @@
           mgDose: state.mgDose,
           isoDose: state.isoDose,
           activeGuide: state.activeGuide,
-          textProfile: state.textProfile,
           prevVisits: state.prevVisits.map(v => ({ dateStr: v.dateStr || '', efw: v.efw || '' })),
           inputs: {
             'quick-eg-w': val('quick-eg-w'),
@@ -4053,7 +3995,6 @@
             'input-fpp': val('input-fpp'),
             'input-efw-manual': val('input-efw-manual'),
             'input-la-bvm': val('input-la-bvm'),
-            'input-lcf-bpm': val('input-lcf-bpm'),
             'bio-dbp': val('bio-dbp'),
             'bio-cc': val('bio-cc'),
             'bio-ca': val('bio-ca'),
@@ -4112,7 +4053,7 @@
         if (d.efwSource) state.efwSource = d.efwSource;
         if (d.laMode) state.la.mode = d.laMode;
         state.la.adecuado = Boolean(d.laAdecuado);
-        state.lcf.positivo = Boolean(d.lcfPositivo);
+        state.lcf = d.lcf || '';
         state.presentacion = d.presentacion || '';
         state.placenta = d.placenta || '';
         if (d.chorio) state.chorio = d.chorio;
@@ -4121,7 +4062,6 @@
         if (d.mgDose) state.mgDose = d.mgDose;
         if (d.isoDose) state.isoDose = d.isoDose;
         if (d.activeGuide) state.activeGuide = d.activeGuide;
-        if (d.textProfile) state.textProfile = d.textProfile;
         if (Array.isArray(d.prevVisits)) {
           state.prevVisits = d.prevVisits;
           renderPrevVisits();
@@ -4131,7 +4071,7 @@
           Object.keys(d.inputs).forEach(id => {
             const el = document.getElementById(id);
             if (el && d.inputs[id] !== undefined && d.inputs[id] !== null) {
-              if (id === 'input-ref-date' && !d.inputs[id]) return;
+              if (id === 'input-ref-date') return;
               el.value = d.inputs[id];
             }
           });
@@ -4213,14 +4153,19 @@
       document.getElementById('btn-quick-copy').addEventListener('click', () => {
         triggerHaptic(10);
         recalcAll();
-        copyTextSafe(buildHCText(), 'Evolución HC copiada');
+        const txt = buildHCText();
+        if (txt.startsWith('CARGÁ DATOS')) {
+          showToast('Cargá al menos un dato para copiar');
+          return;
+        }
+        copyTextSafe(txt, 'Evolución copiada');
       });
       document.getElementById('btn-install-app').addEventListener('click', () => {
         triggerHaptic(6);
         openInstallModal();
       });
       const btnNat = document.getElementById('btn-native-install');
-      if (btnNat) btnNat.addEventListener('click', openInstallModal);
+      if (btnNat) btnNat.addEventListener('click', triggerNativeInstall);
       document.getElementById('btn-wakelock').addEventListener('click', () => {
         triggerHaptic(6);
         toggleWakeLock();
@@ -4249,6 +4194,16 @@
           }
         });
         el.addEventListener('input', () => {
+          if (el.value !== '') {
+            const num = parseInt(el.value, 10);
+            if (id === 'quick-eg-w') {
+              if (!isNaN(num) && num > 43) el.value = '43';
+              else if (!isNaN(num) && num < 0) el.value = '0';
+            } else if (id === 'quick-eg-d') {
+              if (!isNaN(num) && num > 6) el.value = '6';
+              else if (!isNaN(num) && num < 0) el.value = '0';
+            }
+          }
           state.gaSourceMode = 'manual';
           scheduleRecalc();
           if (id === 'quick-eg-w' && el.value.length >= 2) {
@@ -4293,6 +4248,10 @@
           const d = parseDateFlexible(proxy.value);
           if (target && d) {
             target.value = formatDateAR(d);
+            if (targetId === 'tm-date') {
+              computeTimeMachine();
+              return;
+            }
             if (targetId === 'input-fpp') state.gaSourceMode = 'fpp';
             else if (targetId === 'input-fum' || targetId === 'input-us-date') state.gaSourceMode = 'calc';
             recalcAll();
@@ -4306,6 +4265,11 @@
       ['input-lcc', 'input-us-w', 'input-us-d'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('input', () => {
+          if (id === 'input-us-d' && el.value !== '') {
+            const num = parseInt(el.value, 10);
+            if (!isNaN(num) && num > 6) el.value = '6';
+            else if (!isNaN(num) && num < 0) el.value = '0';
+          }
           state.gaSourceMode = 'calc';
           scheduleRecalc();
           if (id === 'input-us-w' && el.value.length >= 2) {
@@ -4330,13 +4294,14 @@
         if (exp !== tmDateEl.value) tmDateEl.value = exp;
         computeTimeMachine();
       });
-      document.getElementById('tm-date-proxy').addEventListener('change', e => {
-        const d = parseDateFlexible(e.target.value);
-        if (d) { tmDateEl.value = formatDateAR(d); computeTimeMachine(); }
-      });
       ['tm-w', 'tm-d'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('input', () => {
+          if (id === 'tm-d' && el.value !== '') {
+            const num = parseInt(el.value, 10);
+            if (!isNaN(num) && num > 6) el.value = '6';
+            else if (!isNaN(num) && num < 0) el.value = '0';
+          }
           computeTimeMachine();
           if (id === 'tm-w' && el.value.length >= 2) document.getElementById('tm-d').focus();
           else if (id === 'tm-d' && el.value.length >= 1) el.blur();
@@ -4392,16 +4357,12 @@
           recalcAll();
         });
       });
-      document.getElementById('input-lcf-bpm').addEventListener('input', () => {
-        state.lcf.positivo = false;
-        scheduleRecalc();
-      });
-      document.getElementById('btn-lcf-pos').addEventListener('click', () => {
-        triggerHaptic(6);
-        const next = !state.lcf.positivo;
-        state.lcf.positivo = next;
-        if (next) document.getElementById('input-lcf-bpm').value = '';
-        recalcAll();
+      document.querySelectorAll('.lcf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          state.lcf = state.lcf === btn.dataset.lcf ? '' : btn.dataset.lcf;
+          recalcAll();
+        });
       });
       document.querySelectorAll('.plac-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4424,6 +4385,7 @@
       });
       document.getElementById('btn-clear-bio').addEventListener('click', () => {
         ['bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => { document.getElementById(id).value = ''; });
+        if (state.efwSource === 'bio') document.getElementById('input-efw-manual').value = '';
         state.efwSource = 'manual';
         recalcAll();
       });
@@ -4466,6 +4428,7 @@
           triggerHaptic(6);
           state.mgDose = parseFloat(btn.dataset.mgdose) || 1;
           updateMgDrip();
+          saveDraftToStorage();
         });
       });
       document.querySelectorAll('input[enterkeyhint="done"]').forEach(inp => {
@@ -4481,10 +4444,10 @@
         });
       });
       document.querySelectorAll('.mg-tox, .bishop-sel').forEach(el => {
-        el.addEventListener('change', () => { computeGuardia(); buildHCText(); saveDraftToStorage(); });
+        el.addEventListener('change', () => { computeGuardia(); updateTabDots(); buildHCText(); saveDraftToStorage(); });
       });
-      document.getElementById('cervix-mm').addEventListener('input', () => { computeGuardia(); buildHCText(); saveDraftToStorage(); });
-      document.querySelectorAll('.guide-btn').forEach(btn => {
+      document.getElementById('cervix-mm').addEventListener('input', () => { computeGuardia(); updateTabDots(); buildHCText(); saveDraftToStorage(); });
+      document.querySelectorAll('.guide-btn[data-guide]').forEach(btn => {
         btn.addEventListener('click', () => {
           triggerHaptic(6);
           state.activeGuide = btn.dataset.guide;
@@ -4493,27 +4456,28 @@
         });
       });
 
-      // HC & Pase
-      document.querySelectorAll('.prof-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(6);
-          state.textProfile = btn.dataset.profile;
-          updateProfileButtons();
-          buildHCText();
-          saveDraftToStorage();
-        });
-      });
+      // Evolución & Pase
       document.getElementById('btn-copy-hc').addEventListener('click', () => {
         triggerHaptic(10);
-        copyTextSafe(buildHCText(), 'Texto copiado');
+        const txt = buildHCText();
+        if (txt.startsWith('CARGÁ DATOS')) {
+          showToast('Cargá al menos un dato para copiar');
+          return;
+        }
+        copyTextSafe(txt, 'Evolución copiada');
       });
       document.getElementById('btn-share-wa').addEventListener('click', () => {
         triggerHaptic(10);
         const txt = buildHCText();
+        if (txt.startsWith('CARGÁ DATOS')) {
+          showToast('Cargá al menos un dato para compartir');
+          return;
+        }
         window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
       });
       document.getElementById('btn-print-pdf').addEventListener('click', printClinicalReport);
       document.getElementById('btn-save-pase').addEventListener('click', saveCurrentToPase);
+      document.getElementById('pase-note').addEventListener('keydown', e => { if (e.key === 'Enter') saveCurrentToPase(); });
       document.getElementById('btn-copy-pase-all').addEventListener('click', copyAllPase);
 
       // Cierre de modales por fondo o Escape
@@ -4556,7 +4520,6 @@
       updateMgScheme();
       updateMgDrip();
       renderGuardiaGuide();
-      updateProfileButtons();
       updatePresentacionUI();
 
       // Estado inicial: pestaña EG, Eco 1T (por defecto EG), protocolo y recálculo
