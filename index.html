@@ -40,107 +40,252 @@
 
   <style>
     *, *::before, *::after { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html, body { overscroll-behavior-y: contain; touch-action: manipulation; overflow-x: hidden; }
-
-    /* Fondo arquitectónico en grises suaves con bruma translúcida sutil */
+    html {
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
+      position: relative;
+      isolation: isolate;
+      overflow-x: clip;
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       padding-top: env(safe-area-inset-top);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
       background-color: #f3f4f6;
+    }
+    html.dark body {
+      background-color: #09090b;
+    }
+
+    /* Fondo fijo promovido a GPU (reemplaza background-attachment: fixed, que traba el scroll táctil en iOS/Android) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      transform: translateZ(0);
       background-image:
         radial-gradient(at 10% 0%, rgba(186, 230, 253, 0.45) 0px, transparent 48%),
         radial-gradient(at 92% 8%, rgba(212, 212, 216, 0.55) 0px, transparent 46%),
         radial-gradient(at 50% 100%, rgba(226, 232, 240, 0.65) 0px, transparent 55%);
-      background-attachment: fixed;
     }
-
-    html.dark body {
-      background-color: #09090b;
+    html.dark body::before {
       background-image:
         radial-gradient(at 12% 0%, rgba(14, 165, 233, 0.14) 0px, transparent 46%),
         radial-gradient(at 88% 10%, rgba(113, 113, 122, 0.14) 0px, transparent 44%),
         radial-gradient(at 50% 100%, rgba(39, 39, 42, 0.35) 0px, transparent 55%);
-      background-attachment: fixed;
     }
 
-    /* Superficie Glassmorphism principal (alta legibilidad + brillo superior fino) */
+    /* Superficie Glassmorphism principal: liviana en móvil (60-120fps sin lag táctil) y blur completo en escritorio */
     .glass-card {
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
         0 1px 2px rgba(15, 23, 42, 0.04),
-        0 12px 32px -10px rgba(15, 23, 42, 0.07),
-        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+        0 10px 26px -10px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     html.dark .glass-card {
-      background: rgba(24, 24, 27, 0.66);
-      border: 1px solid rgba(255, 255, 255, 0.085);
+      background: rgba(24, 24, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow:
-        0 16px 38px -12px rgba(0, 0, 0, 0.65),
+        0 12px 30px -12px rgba(0, 0, 0, 0.65),
         inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
+    @media (min-width: 768px) {
+      .glass-card {
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(20px) saturate(165%);
+        -webkit-backdrop-filter: blur(20px) saturate(165%);
+      }
+      html.dark .glass-card {
+        background: rgba(24, 24, 27, 0.66);
+      }
+    }
 
-    /* Superficie Glassmorphism secundaria (barra superior y dock móvil) */
+    /* Superficie Glassmorphism secundaria (barra superior y dock móvil con blur GPU liviano) */
     .glass-bar {
-      background: rgba(250, 250, 250, 0.82);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      background: rgba(250, 250, 250, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-color: rgba(161, 161, 170, 0.25);
+      transform: translate3d(0, 0, 0);
     }
     html.dark .glass-bar {
-      background: rgba(12, 12, 15, 0.80);
-      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(12, 12, 15, 0.88);
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+    @media (min-width: 768px) {
+      .glass-bar {
+        background: rgba(250, 250, 250, 0.82);
+        backdrop-filter: blur(20px) saturate(165%);
+        -webkit-backdrop-filter: blur(20px) saturate(165%);
+      }
+      html.dark .glass-bar {
+        background: rgba(12, 12, 15, 0.80);
+      }
     }
 
-    /* Campos translúcidos con contraste nítido */
+    /* Campos translúcidos con contraste nítido (sin transition-all que frena el foco) */
     .glass-input {
-      background: rgba(244, 244, 245, 0.75);
-      border: 1px solid rgba(161, 161, 170, 0.30);
-      transition: all 160ms ease;
+      background: rgba(244, 244, 245, 0.82);
+      border: 1px solid rgba(161, 161, 170, 0.32);
+      transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
     }
     .glass-input:focus {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       border-color: #0284c7;
       box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
       outline: none;
     }
     html.dark .glass-input {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       color: #f4f4f5;
     }
     html.dark .glass-input:focus {
-      background: rgba(255, 255, 255, 0.085);
+      background: rgba(255, 255, 255, 0.09);
       border-color: #38bdf8;
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
     /* Superficie interna suave (bloques de resultado dentro de tarjetas) */
     .glass-inset {
-      background: rgba(244, 244, 245, 0.65);
-      border: 1px solid rgba(212, 212, 216, 0.55);
+      background: rgba(244, 244, 245, 0.72);
+      border: 1px solid rgba(212, 212, 216, 0.58);
     }
     html.dark .glass-inset {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.075);
     }
 
     /* Segmented controls estilo iOS */
     .glass-seg {
-      background: rgba(228, 228, 231, 0.65);
-      border: 1px solid rgba(212, 212, 216, 0.6);
+      background: rgba(228, 228, 231, 0.72);
+      border: 1px solid rgba(212, 212, 216, 0.65);
     }
     html.dark .glass-seg {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.085);
     }
 
+    /* Respuesta táctil nativa instantánea en Android & iOS */
+    button, summary, label, select, a, [role="button"] {
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+    button, summary, [role="button"], .tap-card {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: transform 75ms cubic-bezier(0.2, 0, 0, 1), opacity 75ms ease-out, background-color 110ms ease, color 110ms ease, border-color 110ms ease;
+    }
+    button:not(:disabled):active,
+    summary:active,
+    .tap-card:active {
+      transform: scale(0.96);
+      opacity: 0.80;
+    }
+
+    /* Estados activos por atributo data-active (cero mutación de clases Tailwind en cada toque) */
+    .seg-item {
+      color: #71717a;
+      background-color: transparent;
+    }
+    html.dark .seg-item { color: #a1a1aa; }
+    .seg-item[data-active="true"] {
+      background-color: #ffffff;
+      color: #09090b;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .seg-item[data-active="true"] {
+      background-color: #27272a;
+      color: #ffffff;
+    }
+    .seg-item:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .tab-btn {
+      color: #52525b;
+      background-color: transparent;
+    }
+    html.dark .tab-btn { color: #a1a1aa; }
+    .tab-btn:hover { background-color: rgba(228, 228, 231, 0.7); }
+    html.dark .tab-btn:hover { background-color: rgba(255, 255, 255, 0.1); }
+    .tab-btn[data-active="true"] {
+      background-color: #18181b;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    html.dark .tab-btn[data-active="true"] {
+      background-color: #ffffff;
+      color: #09090b;
+    }
+
+    .mob-tab-btn {
+      color: #71717a;
+      background-color: transparent;
+    }
+    html.dark .mob-tab-btn { color: #a1a1aa; }
+    .mob-tab-btn[data-active="true"] {
+      background-color: #18181b;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    html.dark .mob-tab-btn[data-active="true"] {
+      background-color: #ffffff;
+      color: #09090b;
+    }
+
+    .guide-btn {
+      background: rgba(244, 244, 245, 0.72);
+      border: 1px solid rgba(212, 212, 216, 0.58);
+      color: #52525b;
+    }
+    html.dark .guide-btn {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #d4d4d8;
+    }
+    .guide-btn[data-active="true"] {
+      background-color: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+    html.dark .guide-btn[data-active="true"] {
+      background-color: #ffffff;
+      border-color: #ffffff;
+      color: #09090b;
+    }
+
+    /* Badges semánticos por data-tone (cero re-escaneo JIT en cada tecla) */
+    .tone-badge[data-tone="neutral"] { background-color: rgba(228, 228, 231, 0.75); color: #52525b; border: 1px solid transparent; }
+    html.dark .tone-badge[data-tone="neutral"] { background-color: rgba(255, 255, 255, 0.10); color: #a1a1aa; border: 1px solid transparent; }
+    .tone-badge[data-tone="ok"] { background-color: rgba(16, 185, 129, 0.15); color: #047857; border: 1px solid rgba(16, 185, 129, 0.28); }
+    html.dark .tone-badge[data-tone="ok"] { background-color: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.30); }
+    .tone-badge[data-tone="warn"] { background-color: rgba(245, 158, 11, 0.15); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.28); }
+    html.dark .tone-badge[data-tone="warn"] { background-color: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.30); }
+    .tone-badge[data-tone="danger"] { background-color: rgba(244, 63, 94, 0.15); color: #be123c; border: 1px solid rgba(244, 63, 94, 0.28); }
+    html.dark .tone-badge[data-tone="danger"] { background-color: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.30); }
+    .tone-badge[data-tone="info"] { background-color: rgba(14, 165, 233, 0.15); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.28); }
+    html.dark .tone-badge[data-tone="info"] { background-color: rgba(14, 165, 233, 0.18); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.30); }
+
+    /* Píldora de EG por estado (data-tone) */
+    #eg-pill-wrap[data-tone="neutral"] { background-color: rgba(255, 255, 255, 0.85); border-color: rgba(212, 212, 216, 0.85); }
+    html.dark #eg-pill-wrap[data-tone="neutral"] { background-color: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.15); }
+    #eg-pill-wrap[data-tone="info"] { background-color: rgba(14, 165, 233, 0.10); border-color: rgba(14, 165, 233, 0.38); }
+    #eg-pill-wrap[data-tone="ok"] { background-color: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.38); }
+    #eg-pill-wrap[data-tone="warn"] { background-color: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.40); }
+
     .tabular { font-variant-numeric: tabular-nums; }
-    .safe-mb { margin-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+    .safe-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 
     /* Evitar auto-zoom de Safari iOS al enfocar campos en pantallas móviles sin achicar la EG grande */
     @media (max-width: 767px) {
@@ -158,12 +303,12 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Transición sutil de aparición entre pestañas */
+    /* Transición ultrarrápida entre pestañas (GPU-only) */
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translate3d(0, 4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-    .tab-enter { animation: fadeSlide 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .tab-enter { animation: fadeSlide 120ms cubic-bezier(0.16, 1, 0.3, 1); }
 
     /* Pulso elegante en el punto activo del gráfico SVG */
     @keyframes soft-pulse {
@@ -176,11 +321,12 @@
     @media print {
       header, nav, main, #mobile-bottom-nav, #modal-biblio, #modal-install, #toast { display: none !important; }
       #print-sheet { display: block !important; color: #09090b !important; background: #fff !important; }
-      body { background: #fff !important; background-image: none !important; }
+      body { background: #fff !important; }
+      body::before { display: none !important; }
     }
   </style>
 </head>
-<body class="text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-sky-500/20">
+<body class="text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col selection:bg-sky-500/20">
 
   <!-- ===================================================================== -->
   <!-- HEADER RESPONSIVE EN VIDRIO ESMERILADO (SIN DESBORDE EN MÓVIL)        -->
@@ -219,7 +365,7 @@
 
       <!-- 2. EG Actual Destacada (Fila completa propia en móvil; centrada en escritorio) -->
       <div class="col-span-2 order-3 md:col-span-1 md:order-2 w-full min-w-0 flex items-center justify-between md:justify-center gap-2 pt-2 md:pt-0 border-t border-zinc-200/60 dark:border-white/[0.06] md:border-0">
-        <div id="eg-pill-wrap" class="inline-flex items-center bg-white/80 dark:bg-white/[0.06] backdrop-blur-md border border-zinc-300/80 dark:border-white/15 rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 max-w-full" title="Ingresá la EG actual manualmente sin cálculos">
+        <div id="eg-pill-wrap" data-tone="neutral" class="inline-flex items-center border rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm shrink-0 max-w-full" title="Ingresá la EG actual manualmente sin cálculos">
           <span class="text-xs sm:text-sm font-black tracking-wider text-zinc-500 dark:text-zinc-400">EG</span>
           <input id="quick-eg-w" type="number" inputmode="numeric" min="0" max="43" value="0" aria-label="Semanas"
             class="eg-big-input w-11 sm:w-12 h-9 sm:h-10 text-center bg-zinc-100/90 dark:bg-black/40 rounded-xl text-xl sm:text-2xl font-black tabular text-zinc-950 dark:text-white border border-zinc-200/90 dark:border-white/10 focus:bg-white dark:focus:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
@@ -229,7 +375,7 @@
           <span class="text-xs sm:text-sm font-bold text-zinc-500 dark:text-zinc-400">sem</span>
         </div>
 
-        <span id="sticky-origin" class="inline-flex items-center px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-bold bg-zinc-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300 whitespace-nowrap truncate max-w-[120px] shrink-0">
+        <span id="sticky-origin" data-tone="neutral" class="tone-badge inline-flex items-center px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap truncate max-w-[120px] shrink-0">
           Sin EG
         </span>
       </div>
@@ -238,13 +384,13 @@
       <div class="order-2 md:order-3 flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
         <!-- Protocolo en pantallas anchas -->
         <div class="hidden lg:inline-flex rounded-xl glass-seg p-0.5 text-[11px]" title="Guía de referencia">
-          <button type="button" data-proto="bcnatal" class="proto-btn px-2.5 py-1 rounded-lg font-bold transition">BCNatal</button>
-          <button type="button" data-proto="fasgo" class="proto-btn px-2.5 py-1 rounded-lg font-bold transition">FASGO</button>
+          <button type="button" data-proto="bcnatal" class="proto-btn seg-item min-h-[36px] px-3 py-1.5 rounded-lg font-bold">BCNatal</button>
+          <button type="button" data-proto="fasgo" class="proto-btn seg-item min-h-[36px] px-3 py-1.5 rounded-lg font-bold">FASGO</button>
         </div>
 
         <!-- Copiar HC -->
         <button type="button" id="btn-quick-copy"
-          class="inline-flex items-center gap-1 h-8 sm:h-9 px-2 sm:px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-[0.97] text-white dark:text-zinc-950 text-[11px] sm:text-xs font-bold shadow-sm transition">
+          class="inline-flex items-center justify-center gap-1 h-9 px-2.5 sm:px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-bold shadow-sm">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
@@ -254,7 +400,7 @@
 
         <!-- Instalar App (Android / iOS) -->
         <button type="button" id="btn-install-app" title="Instalar en celular (Android / iOS)"
-          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition">
+          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
@@ -262,7 +408,7 @@
 
         <!-- Modo Oscuro (Sala de Eco) -->
         <button type="button" id="btn-theme" title="Modo oscuro / Sala de ecografía"
-          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition">
+          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center">
           <svg id="icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
@@ -273,7 +419,7 @@
 
         <!-- Reiniciar -->
         <button type="button" id="btn-reset" title="Limpiar paciente actual"
-          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 flex items-center justify-center transition">
+          class="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -309,10 +455,10 @@
           <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Escribí las fechas directo con números (<span class="font-semibold">DD/MM/AAAA</span>) o tocá el ícono de calendario.</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openBiblio('datacion')" class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3 py-1.5 rounded-xl glass-card transition">
+          <button type="button" onclick="openBiblio('datacion')" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-xl glass-card">
             Referencias
           </button>
-          <button type="button" id="btn-clear-dating" class="text-xs font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 px-3 py-1.5 rounded-xl hover:bg-rose-500/10 transition">
+          <button type="button" id="btn-clear-dating" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 px-3.5 py-2 rounded-xl hover:bg-rose-500/10">
             Limpiar fechas
           </button>
         </div>
@@ -327,8 +473,8 @@
               <label for="input-fum" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">FUM (Última Menstruación)</label>
               <div class="relative flex items-center">
                 <input id="input-fum" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                  class="date-num-input w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-semibold tabular" />
-                <div class="absolute right-1.5 w-8 h-8 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 transition" title="Elegir en calendario">
+                  class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
+                <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
                   <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   <input type="date" tabindex="-1" data-date-for="input-fum" aria-label="Calendario FUM" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                 </div>
@@ -339,8 +485,8 @@
               <label for="input-ref-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Fecha de cálculo</label>
               <div class="relative flex items-center">
                 <input id="input-ref-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                  class="date-num-input w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-semibold tabular" />
-                <div class="absolute right-1.5 w-8 h-8 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 transition" title="Elegir en calendario">
+                  class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
+                <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
                   <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   <input type="date" tabindex="-1" data-date-for="input-ref-date" aria-label="Calendario fecha de cálculo" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                 </div>
@@ -356,8 +502,8 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Ecografía 1° Trimestre</span>
               <div class="inline-flex rounded-xl glass-seg p-0.5 text-xs">
-                <button type="button" id="btn-eco1t-eg" class="px-3 py-1 rounded-lg font-semibold transition">Por EG eco</button>
-                <button type="button" id="btn-eco1t-lcc" class="px-3 py-1 rounded-lg font-semibold transition">Por LCC</button>
+                <button type="button" id="btn-eco1t-eg" class="seg-item min-h-[38px] px-3.5 py-1.5 rounded-lg font-semibold">Por EG eco</button>
+                <button type="button" id="btn-eco1t-lcc" class="seg-item min-h-[38px] px-3.5 py-1.5 rounded-lg font-semibold">Por LCC</button>
               </div>
             </div>
 
@@ -366,8 +512,8 @@
                 <label for="input-us-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">Fecha de la Eco 1T</label>
                 <div class="relative flex items-center">
                   <input id="input-us-date" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                    class="date-num-input w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-semibold tabular" />
-                  <div class="absolute right-1.5 w-8 h-8 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 transition" title="Elegir en calendario">
+                    class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
+                  <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
                     <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     <input type="date" tabindex="-1" data-date-for="input-us-date" aria-label="Calendario Eco 1T" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                   </div>
@@ -408,8 +554,8 @@
               <label for="input-fpp" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">FPP (Fecha Probable de Parto)</label>
               <div class="relative flex items-center">
                 <input id="input-fpp" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA"
-                  class="date-num-input w-full h-11 rounded-2xl glass-input pl-3.5 pr-11 text-sm font-semibold tabular" />
-                <div class="absolute right-1.5 w-8 h-8 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400 transition" title="Elegir en calendario">
+                  class="date-num-input w-full h-12 rounded-2xl glass-input pl-3.5 pr-12 text-sm font-semibold tabular" />
+                <div class="absolute right-1 w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-400" title="Elegir en calendario">
                   <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   <input type="date" tabindex="-1" data-date-for="input-fpp" aria-label="Calendario FPP" class="native-date-proxy absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                 </div>
@@ -427,7 +573,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Edad Gestacional</span>
-              <span id="res-origin-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+              <span id="res-origin-badge" data-tone="neutral" class="tone-badge px-2.5 py-1 rounded-full text-[11px] font-bold">
                 SIN CARGAR
               </span>
             </div>
@@ -464,7 +610,7 @@
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Peso fetal y crecimiento</h1>
           <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Referencia Hadlock (1991). Cargá el PFE directo o desplegá biometría si la eco no informa peso.</p>
         </div>
-        <button type="button" onclick="openBiblio('biometria')" class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3 py-1.5 rounded-xl glass-card transition">
+        <button type="button" onclick="openBiblio('biometria')" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-xl glass-card">
           Fórmula Hadlock
         </button>
       </div>
@@ -487,7 +633,7 @@
 
             <!-- Acordeón limpio: Biometría opcional -->
             <div class="pt-3 border-t border-zinc-200/70 dark:border-white/[0.07]">
-              <button type="button" id="btn-toggle-bio" class="w-full flex items-center justify-between py-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:opacity-80 transition">
+              <button type="button" id="btn-toggle-bio" class="w-full min-h-[44px] flex items-center justify-between py-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
                 <span>Calcular PFE por biometría (opcional)</span>
                 <svg id="bio-chevron" class="w-4 h-4 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -515,7 +661,7 @@
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-zinc-400">
                   <span id="bio-formula-used">Hadlock 4 (DBP+CC+CA+LF) · auto cm→mm</span>
-                  <button type="button" id="btn-clear-bio" class="font-semibold text-rose-500 hover:underline">Limpiar</button>
+                  <button type="button" id="btn-clear-bio" class="min-h-[36px] px-2.5 rounded-lg font-semibold text-rose-500 hover:bg-rose-500/10">Limpiar</button>
                 </div>
                 <div id="bio-sanity-warn" class="hidden text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-2xl px-3.5 py-2"></div>
               </div>
@@ -529,7 +675,7 @@
                 <h2 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Velocidad de crecimiento</h2>
                 <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Fecha de eco previa (DD/MM/AAAA) + PFE; calcula EG sola y alerta caída &gt;50p.</p>
               </div>
-              <button type="button" id="btn-add-visit" class="text-xs font-bold text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 px-3 py-1.5 rounded-xl transition shrink-0">
+              <button type="button" id="btn-add-visit" class="min-h-[40px] text-xs font-bold text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 px-3.5 py-2 rounded-xl shrink-0">
                 + Control
               </button>
             </div>
@@ -588,10 +734,10 @@
         <div class="flex items-center gap-2">
           <!-- Selector BCNatal/FASGO visible también en móvil y tablet -->
           <div class="lg:hidden inline-flex rounded-xl glass-seg p-0.5 text-[11px]">
-            <button type="button" data-proto="bcnatal" class="proto-btn px-2.5 py-1 rounded-lg font-bold transition">BCNatal</button>
-            <button type="button" data-proto="fasgo" class="proto-btn px-2.5 py-1 rounded-lg font-bold transition">FASGO</button>
+            <button type="button" data-proto="bcnatal" class="proto-btn seg-item min-h-[36px] px-3 py-1.5 rounded-lg font-bold">BCNatal</button>
+            <button type="button" data-proto="fasgo" class="proto-btn seg-item min-h-[36px] px-3 py-1.5 rounded-lg font-bold">FASGO</button>
           </div>
-          <button type="button" onclick="openBiblio('doppler')" class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3 py-1.5 rounded-xl glass-card transition">
+          <button type="button" onclick="openBiblio('doppler')" class="min-h-[38px] inline-flex items-center text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white px-3.5 py-2 rounded-xl glass-card">
             Curvas Doppler
           </button>
         </div>
@@ -602,7 +748,7 @@
         <div class="space-y-1.5">
           <div class="flex items-center gap-2.5 flex-wrap">
             <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Evaluación integrada</span>
-            <span id="rciu-stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+            <span id="rciu-stage-badge" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">
               Pendiente de datos
             </span>
           </div>
@@ -620,7 +766,7 @@
         <div class="glass-card rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Arteria Umbilical (AU)</h2>
-            <span id="badge-au" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">—</span>
+            <span id="badge-au" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">—</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -642,7 +788,7 @@
         <div class="glass-card rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Cerebral Media (ACM) &amp; Anemia</h2>
-            <span id="badge-acm" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">—</span>
+            <span id="badge-acm" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">—</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -664,7 +810,7 @@
         <div class="glass-card rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Arterias Uterinas (UtA)</h2>
-            <span id="badge-uta" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">—</span>
+            <span id="badge-uta" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">—</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -685,7 +831,7 @@
         <div class="glass-card rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Ductus Venoso (DV) &amp; CTG</h2>
-            <span id="badge-dv" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">—</span>
+            <span id="badge-dv" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">—</span>
           </div>
           <div class="grid grid-cols-3 gap-2.5">
             <div>
@@ -717,7 +863,7 @@
           <summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between text-sm font-bold text-zinc-900 dark:text-zinc-100">
             <span class="flex items-center gap-2.5 flex-wrap">
               Ratio sFlt-1 / PlGF (2°–3° Trimestre)
-              <button type="button" onclick="event.preventDefault(); openBiblio('plgf')" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">¿Qué es PlGF?</button>
+              <button type="button" onclick="event.preventDefault(); event.stopPropagation(); openBiblio('plgf')" class="min-h-[36px] inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-500/10 text-[11px] font-bold text-sky-700 dark:text-sky-300">¿Qué es PlGF?</button>
             </span>
             <svg class="w-4 h-4 text-zinc-400 transition group-open:rotate-180 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </summary>
@@ -740,7 +886,7 @@
           <summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">
             <span class="flex items-center gap-2.5 flex-wrap">
               <span>Cribado Preeclampsia (&lt;16 semanas) · Indicación de AAS</span>
-              <span id="pe1t-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">Sin evaluar</span>
+              <span id="pe1t-badge" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold">Sin evaluar</span>
             </span>
             <svg class="w-4 h-4 text-zinc-400 transition group-open:rotate-180 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </summary>
@@ -749,24 +895,24 @@
               <div class="space-y-2">
                 <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Factores mayores (≥1 indica AAS)</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-700 dark:text-zinc-200">
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-maj rounded accent-rose-600" value="PE previa" /> PE en embarazo previo</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-maj rounded accent-rose-600" value="HTA crónica" /> HTA crónica</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-maj rounded accent-rose-600" value="DBT pregestacional" /> DBT tipo 1 o 2</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-maj rounded accent-rose-600" value="Enf. renal" /> Enfermedad renal</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-maj rounded accent-rose-600" value="LES/SAF" /> LES / SAF</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-maj rounded accent-rose-600" value="Emb. múltiple" /> Embarazo múltiple</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-maj w-5 h-5 shrink-0 rounded accent-rose-600" value="PE previa" /> PE en embarazo previo</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-maj w-5 h-5 shrink-0 rounded accent-rose-600" value="HTA crónica" /> HTA crónica</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-maj w-5 h-5 shrink-0 rounded accent-rose-600" value="DBT pregestacional" /> DBT tipo 1 o 2</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-maj w-5 h-5 shrink-0 rounded accent-rose-600" value="Enf. renal" /> Enfermedad renal</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-maj w-5 h-5 shrink-0 rounded accent-rose-600" value="LES/SAF" /> LES / SAF</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-maj w-5 h-5 shrink-0 rounded accent-rose-600" value="Emb. múltiple" /> Embarazo múltiple</label>
                 </div>
               </div>
 
               <div class="space-y-2">
                 <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Factores moderados (≥2 indican AAS)</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-700 dark:text-zinc-200">
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-mod rounded accent-amber-600" value="Nuliparidad" /> Nuliparidad</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-mod rounded accent-amber-600" value="Edad ≥35a" /> Edad ≥35 años</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-mod rounded accent-amber-600" value="IMC ≥30" /> IMC ≥30 kg/m²</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-mod rounded accent-amber-600" value="Antec. fam. PE" /> Madre/hermana con PE</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-mod rounded accent-amber-600" value="Intergenésico >10a" /> Intergenésico &gt;10a</label>
-                  <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pe-mod rounded accent-amber-600" value="FIV / Ovodo" /> FIV / Ovodonación</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-mod w-5 h-5 shrink-0 rounded accent-amber-600" value="Nuliparidad" /> Nuliparidad</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-mod w-5 h-5 shrink-0 rounded accent-amber-600" value="Edad ≥35a" /> Edad ≥35 años</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-mod w-5 h-5 shrink-0 rounded accent-amber-600" value="IMC ≥30" /> IMC ≥30 kg/m²</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-mod w-5 h-5 shrink-0 rounded accent-amber-600" value="Antec. fam. PE" /> Madre/hermana con PE</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-mod w-5 h-5 shrink-0 rounded accent-amber-600" value="Intergenésico >10a" /> Intergenésico &gt;10a</label>
+                  <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="pe-mod w-5 h-5 shrink-0 rounded accent-amber-600" value="FIV / Ovodo" /> FIV / Ovodonación</label>
                 </div>
               </div>
             </div>
@@ -809,12 +955,12 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-xl glass-seg p-1 text-xs">
-            <button type="button" data-chorio="mono" class="chorio-btn px-3 py-1.5 rounded-lg font-bold transition">Monocorial</button>
-            <button type="button" data-chorio="bi" class="chorio-btn px-3 py-1.5 rounded-lg font-bold transition">Bicorial</button>
+            <button type="button" data-chorio="mono" class="chorio-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Monocorial</button>
+            <button type="button" data-chorio="bi" class="chorio-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Bicorial</button>
           </div>
           <div class="inline-flex rounded-xl glass-seg p-1 text-xs">
-            <button type="button" data-amnion="bi" class="amnion-btn px-3 py-1.5 rounded-lg font-bold transition">Biamniótico</button>
-            <button type="button" data-amnion="mono" class="amnion-btn px-3 py-1.5 rounded-lg font-bold transition">Monoamniótico</button>
+            <button type="button" data-amnion="bi" class="amnion-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Biamniótico</button>
+            <button type="button" data-amnion="mono" class="amnion-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Monoamniótico</button>
           </div>
         </div>
       </div>
@@ -864,8 +1010,8 @@
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Sulfato de Magnesio (MgSO₄)</h2>
             <div class="inline-flex rounded-xl glass-seg p-0.5 text-xs">
-              <button type="button" data-mg="pe" class="mg-btn px-2.5 py-1 rounded-lg font-bold transition">PE / Eclampsia</button>
-              <button type="button" data-mg="neuro" class="mg-btn px-2.5 py-1 rounded-lg font-bold transition">Neuroprof.</button>
+              <button type="button" data-mg="pe" class="mg-btn seg-item min-h-[36px] px-3 py-1.5 rounded-lg font-bold">PE / Eclampsia</button>
+              <button type="button" data-mg="neuro" class="mg-btn seg-item min-h-[36px] px-3 py-1.5 rounded-lg font-bold">Neuroprof.</button>
             </div>
           </div>
 
@@ -874,9 +1020,9 @@
           <div class="space-y-2">
             <span class="block text-[11px] font-semibold text-zinc-400">Control horario de toxicidad (marcar si aparece):</span>
             <div class="flex flex-wrap gap-3 text-xs text-zinc-600 dark:text-zinc-300">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer py-1"><input type="checkbox" class="mg-tox accent-rose-600 w-4 h-4" /> Arreflexia patelar</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer py-1"><input type="checkbox" class="mg-tox accent-rose-600 w-4 h-4" /> FR &lt; 12 rpm</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer py-1"><input type="checkbox" class="mg-tox accent-rose-600 w-4 h-4" /> Diuresis &lt; 30 ml/h</label>
+              <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="mg-tox accent-rose-600 w-5 h-5 shrink-0" /> Arreflexia patelar</label>
+              <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="mg-tox accent-rose-600 w-5 h-5 shrink-0" /> FR &lt; 12 rpm</label>
+              <label class="tap-card min-h-[44px] px-3 py-2 rounded-xl glass-inset inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="mg-tox accent-rose-600 w-5 h-5 shrink-0" /> Diuresis &lt; 30 ml/h</label>
             </div>
             <div id="mg-tox-alert" class="hidden rounded-2xl bg-rose-500/15 border border-rose-500/30 px-4 py-3 text-xs font-bold text-rose-700 dark:text-rose-300">
               SUSPENDER INFUSIÓN · Antídoto: Gluconato de Calcio 10% (1 g = 10 ml EV lento en 3–5 min).
@@ -888,7 +1034,7 @@
         <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Score de Bishop &amp; Cervicometría</h2>
-            <span id="bishop-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300">Bishop: 0/13</span>
+            <span id="bishop-badge" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">Bishop: 0/13</span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
@@ -961,11 +1107,11 @@
             <p class="text-xs text-zinc-500 dark:text-zinc-400">Criterios diagnósticos, esquemas de dosis y conducta (Sardá / FASGO / SOGIBA).</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-guide="sgb" class="guide-btn px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition">SGB</button>
-            <button type="button" data-guide="app" class="guide-btn px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition">APP</button>
-            <button type="button" data-guide="rpm" class="guide-btn px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition">RPM</button>
-            <button type="button" data-guide="hta" class="guide-btn px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition">PE / HTA Severa</button>
-            <button type="button" data-guide="cig" class="guide-btn px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition">Colestasis (CIG)</button>
+            <button type="button" data-guide="sgb" class="guide-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold">SGB</button>
+            <button type="button" data-guide="app" class="guide-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold">APP</button>
+            <button type="button" data-guide="rpm" class="guide-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold">RPM</button>
+            <button type="button" data-guide="hta" class="guide-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold">PE / HTA Severa</button>
+            <button type="button" data-guide="cig" class="guide-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold">Colestasis (CIG)</button>
           </div>
         </div>
 
@@ -983,9 +1129,9 @@
           <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Solo incluye los datos cargados. Cero relleno ni campos vacíos.</p>
         </div>
         <div class="inline-flex rounded-xl glass-seg p-1 text-xs">
-          <button type="button" data-profile="hc" class="prof-btn px-3 py-1.5 rounded-lg font-bold transition">Evolución HC</button>
-          <button type="button" data-profile="pase" class="prof-btn px-3 py-1.5 rounded-lg font-bold transition">Pase viñetas</button>
-          <button type="button" data-profile="wa" class="prof-btn px-3 py-1.5 rounded-lg font-bold transition">WhatsApp</button>
+          <button type="button" data-profile="hc" class="prof-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Evolución HC</button>
+          <button type="button" data-profile="pase" class="prof-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">Pase viñetas</button>
+          <button type="button" data-profile="wa" class="prof-btn seg-item min-h-[38px] px-3.5 py-2 rounded-lg font-bold">WhatsApp</button>
         </div>
       </div>
 
@@ -996,10 +1142,10 @@
             class="w-full rounded-2xl glass-inset p-4 text-sm font-mono leading-relaxed text-zinc-800 dark:text-zinc-100 focus:outline-none resize-none"></textarea>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" id="btn-copy-hc" class="h-10 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-bold shadow-sm transition">
+            <button type="button" id="btn-copy-hc" class="h-11 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-bold shadow-sm transition">
               Copiar texto
             </button>
-            <button type="button" id="btn-print-pdf" class="h-10 px-4 rounded-xl glass-card text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 text-xs font-bold transition">
+            <button type="button" id="btn-print-pdf" class="h-11 px-4 rounded-xl glass-card text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10 text-xs font-bold transition">
               Imprimir / PDF
             </button>
           </div>
@@ -1009,7 +1155,7 @@
         <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Pase de guardia (local)</h2>
-            <button type="button" id="btn-copy-pase-all" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+            <button type="button" id="btn-copy-pase-all" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10">
               Copiar todo
             </button>
           </div>
@@ -1019,7 +1165,7 @@
             <input id="pase-note" type="text" placeholder="Pendiente / plan breve" class="col-span-2 h-10 rounded-xl glass-input px-3 text-xs font-semibold" />
           </div>
 
-          <button type="button" id="btn-save-pase" class="w-full h-10 rounded-xl bg-zinc-900 dark:bg-white hover:opacity-90 text-white dark:text-zinc-950 text-xs font-bold transition">
+          <button type="button" id="btn-save-pase" class="w-full h-11 rounded-xl bg-zinc-900 dark:bg-white hover:opacity-90 text-white dark:text-zinc-950 text-xs font-bold transition">
             Guardar paciente en el pase
           </button>
 
@@ -1034,29 +1180,29 @@
   <!-- DOCK FLOTANTE EN VIDRIO PARA ANDROID & iOS                            -->
   <!-- ===================================================================== -->
   <nav id="mobile-bottom-nav" aria-label="Navegación principal móvil"
-    class="md:hidden fixed bottom-0 inset-x-0 z-40 px-2.5 safe-mb pointer-events-none">
-    <div class="pointer-events-auto max-w-md mx-auto glass-bar border rounded-2xl shadow-xl shadow-zinc-900/10 dark:shadow-black/50 p-1.5 grid grid-cols-6 gap-0.5">
-      <button type="button" data-tab="datacion" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl transition">
+    class="md:hidden fixed bottom-0 inset-x-0 z-40 px-2 pt-1 safe-pb pointer-events-none">
+    <div class="pointer-events-auto max-w-md mx-auto glass-bar border rounded-2xl shadow-xl shadow-zinc-900/10 dark:shadow-black/50 p-1 grid grid-cols-6 gap-0.5">
+      <button type="button" data-tab="datacion" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         <span class="text-[10px] font-bold leading-none">EG</span>
       </button>
-      <button type="button" data-tab="biometria" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl transition">
+      <button type="button" data-tab="biometria" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
         <span class="text-[10px] font-bold leading-none">PFE</span>
       </button>
-      <button type="button" data-tab="doppler" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl transition">
+      <button type="button" data-tab="doppler" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
         <span class="text-[10px] font-bold leading-none">Doppler</span>
       </button>
-      <button type="button" data-tab="gemelares" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl transition">
+      <button type="button" data-tab="gemelares" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span class="text-[10px] font-bold leading-none">Gemelar</span>
       </button>
-      <button type="button" data-tab="guardia" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl transition">
+      <button type="button" data-tab="guardia" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span class="text-[10px] font-bold leading-none">Guardia</span>
       </button>
-      <button type="button" data-tab="informe" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl transition">
+      <button type="button" data-tab="informe" class="mob-tab-btn min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span class="text-[10px] font-bold leading-none">HC</span>
       </button>
@@ -1078,7 +1224,7 @@
             <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Hospital Dr. Carlos Bocalandro · App móvil</p>
           </div>
         </div>
-        <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-500">✕</button>
+        <button type="button" onclick="closeInstallModal()" class="w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-500 text-base">✕</button>
       </div>
 
       <div class="space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
@@ -1113,7 +1259,7 @@
     <div class="glass-card rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="biblio-title" class="text-base font-extrabold text-zinc-950 dark:text-white">Referencias</h3>
-        <button type="button" onclick="closeBiblio()" class="w-8 h-8 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-500">✕</button>
+        <button type="button" onclick="closeBiblio()" class="w-10 h-10 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center text-zinc-500 text-base">✕</button>
       </div>
       <div id="biblio-body" class="text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 space-y-2.5"></div>
       <div class="flex justify-end pt-2">
@@ -1460,6 +1606,34 @@
       }
     }
 
+    function triggerHaptic(ms) {
+      try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {}
+    }
+
+    function setText(el, txt) {
+      if (el && el.textContent !== txt) el.textContent = txt;
+    }
+
+    function setAttr(el, attr, val) {
+      if (el && el.getAttribute(attr) !== val) el.setAttribute(attr, val);
+    }
+
+    function setHTML(el, markup) {
+      if (el && el._lastHTML !== markup) {
+        el.innerHTML = markup;
+        el._lastHTML = markup;
+      }
+    }
+
+    let _recalcRaf = null;
+    function scheduleRecalc() {
+      if (_recalcRaf) return;
+      _recalcRaf = requestAnimationFrame(() => {
+        _recalcRaf = null;
+        recalcAll();
+      });
+    }
+
     function syncProxyCalendar(inputId, dateObj) {
       const proxy = document.querySelector('.native-date-proxy[data-date-for="' + inputId + '"]');
       if (proxy) proxy.value = dateObj ? toISO(dateObj) : '';
@@ -1558,12 +1732,11 @@
         qWEl.value = Math.floor(gaFppDays / 7);
         qDEl.value = Math.round(gaFppDays % 7);
 
-        pillWrap.className = 'inline-flex items-center bg-sky-500/10 dark:bg-sky-400/10 backdrop-blur-md border border-sky-500/35 rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 max-w-full';
-        originSticky.textContent = 'Por FPP';
-        originSticky.className = 'inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25 whitespace-nowrap truncate max-w-[120px] shrink-0';
-
-        resOrigin.textContent = 'EG POR FPP';
-        resOrigin.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25';
+        setAttr(pillWrap, 'data-tone', 'info');
+        setText(originSticky, 'Por FPP');
+        setAttr(originSticky, 'data-tone', 'info');
+        setText(resOrigin, 'EG POR FPP');
+        setAttr(resOrigin, 'data-tone', 'info');
 
         resEgBig.innerHTML = fmtGA(gaFppDays) + ' <span class="text-lg font-semibold text-zinc-400">sem</span>';
         resCompare.textContent = 'Calculada directamente a partir de la FPP (' + formatDateAR(fppInputDate) + ') con FUM estimada automática.';
@@ -1620,19 +1793,12 @@
         qDEl.value = Math.round(finalDays % 7);
 
         const isEco = origin === 'ECO 1T';
-        pillWrap.className = isEco
-          ? 'inline-flex items-center bg-amber-500/10 dark:bg-amber-400/10 backdrop-blur-md border border-amber-500/35 rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 max-w-full'
-          : 'inline-flex items-center bg-emerald-500/10 dark:bg-emerald-400/10 backdrop-blur-md border border-emerald-500/35 rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 max-w-full';
-
-        originSticky.textContent = isEco ? 'Por ECO 1T' : 'Por FUM';
-        originSticky.className = isEco
-          ? 'inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 whitespace-nowrap truncate max-w-[120px] shrink-0'
-          : 'inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 whitespace-nowrap truncate max-w-[120px] shrink-0';
-
-        resOrigin.textContent = isEco ? 'EG POR ECO 1T' : 'EG POR FUM';
-        resOrigin.className = isEco
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25';
+        const tone = isEco ? 'warn' : 'ok';
+        setAttr(pillWrap, 'data-tone', tone);
+        setText(originSticky, isEco ? 'Por ECO 1T' : 'Por FUM');
+        setAttr(originSticky, 'data-tone', tone);
+        setText(resOrigin, isEco ? 'EG POR ECO 1T' : 'EG POR FUM');
+        setAttr(resOrigin, 'data-tone', tone);
 
         resEgBig.innerHTML = fmtGA(finalDays) + ' <span class="text-lg font-semibold text-zinc-400">sem</span>';
         resCompare.textContent = compareTxt;
@@ -1660,23 +1826,23 @@
 
       if (totDays === 0) {
         state.gaOrigin = 'NONE';
-        pillWrap.className = 'inline-flex items-center bg-white/80 dark:bg-white/[0.06] backdrop-blur-md border border-zinc-300/80 dark:border-white/15 rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 max-w-full';
-        originSticky.textContent = 'Sin EG';
-        originSticky.className = 'inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-zinc-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300 whitespace-nowrap truncate max-w-[120px] shrink-0';
-        resOrigin.textContent = 'SIN CARGAR';
-        resOrigin.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300';
-        resEgBig.innerHTML = '0.0 <span class="text-lg font-semibold text-zinc-400">sem</span>';
-        resCompare.textContent = 'Cargá FUM, Eco 1T o FPP con números para evaluar redatación automática, o escribí la EG directo en la barra superior.';
+        setAttr(pillWrap, 'data-tone', 'neutral');
+        setText(originSticky, 'Sin EG');
+        setAttr(originSticky, 'data-tone', 'neutral');
+        setText(resOrigin, 'SIN CARGAR');
+        setAttr(resOrigin, 'data-tone', 'neutral');
+        setHTML(resEgBig, '0.0 <span class="text-lg font-semibold text-zinc-400">sem</span>');
+        setText(resCompare, 'Cargá FUM, Eco 1T o FPP con números para evaluar redatación automática, o escribí la EG directo en la barra superior.');
         resDatesGrid.classList.add('hidden');
       } else {
         state.gaOrigin = 'MANUAL';
-        pillWrap.className = 'inline-flex items-center bg-sky-500/10 dark:bg-sky-400/10 backdrop-blur-md border border-sky-500/35 rounded-2xl px-2 sm:px-3.5 py-1 gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 max-w-full';
-        originSticky.textContent = 'Manual';
-        originSticky.className = 'inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25 whitespace-nowrap truncate max-w-[120px] shrink-0';
-        resOrigin.textContent = 'EG MANUAL';
-        resOrigin.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25';
-        resEgBig.innerHTML = fmtGA(totDays) + ' <span class="text-lg font-semibold text-zinc-400">sem</span>';
-        resCompare.textContent = 'Ingresada manualmente en el encabezado (sin cálculo por fechas).';
+        setAttr(pillWrap, 'data-tone', 'info');
+        setText(originSticky, 'Manual');
+        setAttr(originSticky, 'data-tone', 'info');
+        setText(resOrigin, 'EG MANUAL');
+        setAttr(resOrigin, 'data-tone', 'info');
+        setHTML(resEgBig, fmtGA(totDays) + ' <span class="text-lg font-semibold text-zinc-400">sem</span>');
+        setText(resCompare, 'Ingresada manualmente en el encabezado (sin cálculo por fechas).');
         resDatesGrid.classList.add('hidden');
       }
     }
@@ -1838,7 +2004,7 @@
         }
       });
 
-      drawGrowthCurve(validPoints);
+      if (state.activeTab === 'biometria') drawGrowthCurve(validPoints);
     }
 
     function renderPrevVisits() {
@@ -1856,8 +2022,8 @@
               '<div class="col-span-6 relative flex items-center">' +
                 '<input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" placeholder="DD/MM/AAAA" value="' + (v.dateStr || '') + '" ' +
                   'oninput="updatePrevVisitDate(' + i + ', this)" onblur="blurPrevVisitDate(' + i + ', this)" ' +
-                  'class="w-full h-9 rounded-xl glass-input pl-2.5 pr-8 text-xs font-semibold tabular" />' +
-                '<div class="absolute right-1 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400">' +
+                  'class="w-full h-11 rounded-xl glass-input pl-2.5 pr-10 text-xs font-semibold tabular" />' +
+                '<div class="absolute right-0.5 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400">' +
                   '<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>' +
                   '<input type="date" tabindex="-1" onchange="pickPrevVisitCal(' + i + ', this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />' +
                 '</div>' +
@@ -1865,11 +2031,11 @@
               '<div class="col-span-4 relative">' +
                 '<input type="number" inputmode="numeric" placeholder="PFE g" value="' + (v.efw || '') + '" ' +
                   'oninput="updatePrevVisitEfw(' + i + ', this.value)" ' +
-                  'class="w-full h-9 rounded-xl glass-input pl-2.5 pr-6 text-xs font-semibold tabular" />' +
+                  'class="w-full h-11 rounded-xl glass-input pl-2.5 pr-6 text-xs font-semibold tabular" />' +
                 '<span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-zinc-400">g</span>' +
               '</div>' +
               '<div class="col-span-2 flex justify-end">' +
-                '<button type="button" onclick="removePrevVisit(' + i + ')" class="w-8 h-8 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition" title="Quitar">✕</button>' +
+                '<button type="button" onclick="removePrevVisit(' + i + ')" class="w-10 h-10 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center" title="Quitar">✕</button>' +
               '</div>' +
             '</div>' +
             '<div id="prev-info-' + i + '" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 pl-1">' + info + '</div>' +
@@ -2036,14 +2202,9 @@
 
     function setBadge(el, text, tone) {
       if (!el) return;
-      const styles = {
-        neutral: 'bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400',
-        ok: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25',
-        warn: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25',
-        danger: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25'
-      };
-      el.textContent = text;
-      el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold ' + (styles[tone] || styles.neutral);
+      if (!el.classList.contains('tone-badge')) el.classList.add('tone-badge');
+      setText(el, text);
+      setAttr(el, 'data-tone', tone || 'neutral');
     }
 
     function computeDoppler() {
@@ -2347,7 +2508,7 @@
         '<div class="glass-card rounded-3xl p-5 space-y-3.5">' +
           '<div class="flex items-center justify-between">' +
             '<h2 class="text-sm font-extrabold text-zinc-950 dark:text-white">Feto ' + id + '</h2>' +
-            '<span id="tw-' + id + '-pct" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-200/70 text-zinc-500 dark:bg-white/10 dark:text-zinc-400">PFE —</span>' +
+            '<span id="tw-' + id + '-pct" data-tone="neutral" class="tone-badge px-2.5 py-0.5 rounded-full text-xs font-bold">PFE —</span>' +
           '</div>' +
           '<div class="grid grid-cols-2 gap-3">' +
             '<div>' +
@@ -2398,14 +2559,12 @@
       if (state.chorio === 'bi') state.amnion = 'bi';
 
       document.querySelectorAll('.chorio-btn').forEach(b => {
-        const on = b.dataset.chorio === state.chorio;
-        b.className = 'chorio-btn px-3 py-1.5 rounded-lg font-bold transition ' + (on ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm' : 'text-zinc-500 dark:text-zinc-400');
+        setAttr(b, 'data-active', b.dataset.chorio === state.chorio ? 'true' : 'false');
       });
       document.querySelectorAll('.amnion-btn').forEach(b => {
         const disabled = state.chorio === 'bi' && b.dataset.amnion === 'mono';
-        const on = b.dataset.amnion === state.amnion;
         b.disabled = disabled;
-        b.className = 'amnion-btn px-3 py-1.5 rounded-lg font-bold transition ' + (disabled ? 'opacity-35 cursor-not-allowed text-zinc-400' : on ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm' : 'text-zinc-500 dark:text-zinc-400');
+        setAttr(b, 'data-active', !disabled && b.dataset.amnion === state.amnion ? 'true' : 'false');
       });
 
       const badge = document.getElementById('tw-type-badge');
@@ -2560,8 +2719,7 @@
     // =========================================================================
     function updateMgScheme() {
       document.querySelectorAll('.mg-btn').forEach(b => {
-        const on = b.dataset.mg === state.mgMode;
-        b.className = 'mg-btn px-2.5 py-1 rounded-lg font-bold transition ' + (on ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm' : 'text-zinc-500 dark:text-zinc-400');
+        setAttr(b, 'data-active', b.dataset.mg === state.mgMode ? 'true' : 'false');
       });
       const box = document.getElementById('mg-scheme');
       if (state.mgMode === 'pe') {
@@ -2712,15 +2870,12 @@
 
     function renderGuardiaGuide() {
       document.querySelectorAll('.guide-btn').forEach(b => {
-        const on = b.dataset.guide === state.activeGuide;
-        b.className = 'guide-btn px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition ' + (on
-          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-sm'
-          : 'glass-inset text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/10');
+        setAttr(b, 'data-active', b.dataset.guide === state.activeGuide ? 'true' : 'false');
       });
       const g = GUARDIA_GUIDES[state.activeGuide];
       if (g) {
-        document.getElementById('guardia-guide-content').innerHTML =
-          '<h3 class="text-sm font-extrabold text-zinc-950 dark:text-white mb-2.5">' + g.title + '</h3>' + g.html;
+        setHTML(document.getElementById('guardia-guide-content'),
+          '<h3 class="text-sm font-extrabold text-zinc-950 dark:text-white mb-2.5">' + g.title + '</h3>' + g.html);
       }
     }
 
@@ -2834,10 +2989,7 @@
 
     function updateProfileButtons() {
       document.querySelectorAll('.prof-btn').forEach(b => {
-        const on = b.dataset.profile === state.textProfile;
-        b.className = 'prof-btn px-3 py-1.5 rounded-lg font-bold transition ' + (on
-          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
-          : 'text-zinc-500 dark:text-zinc-400');
+        setAttr(b, 'data-active', b.dataset.profile === state.textProfile ? 'true' : 'false');
       });
     }
 
@@ -2884,8 +3036,8 @@
             '<span class="text-xs font-extrabold text-zinc-900 dark:text-white truncate">' + escapeHTML(item.id) + '</span>' +
             '<div class="flex items-center gap-1 shrink-0">' +
               '<span class="text-[10px] text-zinc-400 tabular">' + escapeHTML(item.time) + '</span>' +
-              '<button type="button" onclick="copyPaseItem(' + idx + ')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition">Copiar</button>' +
-              '<button type="button" onclick="deletePaseItem(' + idx + ')" class="w-6 h-6 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition" title="Quitar">✕</button>' +
+              '<button type="button" onclick="copyPaseItem(' + idx + ')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10">Copiar</button>' +
+              '<button type="button" onclick="deletePaseItem(' + idx + ')" class="w-9 h-9 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center" title="Quitar">✕</button>' +
             '</div>' +
           '</div>' +
           (item.summary ? '<p class="text-[11px] text-zinc-600 dark:text-zinc-300 leading-snug">' + escapeHTML(item.summary) + '</p>' : '') +
@@ -3026,38 +3178,27 @@
     // 11. NAVEGACIÓN, TEMA OSCURO, PROTOCOLO, REINICIO E INICIALIZACIÓN
     // =========================================================================
     function switchTab(tabId) {
+      const changed = state.activeTab !== tabId;
       state.activeTab = tabId;
       document.querySelectorAll('.tab-section').forEach(sec => {
         sec.classList.toggle('hidden', sec.id !== 'tab-' + tabId);
       });
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const on = btn.dataset.tab === tabId;
-        btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ' + (on
-          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-sm'
-          : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/10');
-      });
-
-      document.querySelectorAll('.mob-tab-btn').forEach(btn => {
-        const on = btn.dataset.tab === tabId;
-        btn.className = 'mob-tab-btn flex flex-col items-center justify-center py-1.5 gap-0.5 rounded-xl min-w-0 transition ' + (on
-          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-sm'
-          : 'text-zinc-500 dark:text-zinc-400');
+      document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => {
+        setAttr(btn, 'data-active', btn.dataset.tab === tabId ? 'true' : 'false');
       });
 
       if (tabId === 'biometria') computeBiometry();
       if (tabId === 'informe') buildHCText();
+      if (changed && window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function setProtocol(proto) {
       state.protocol = proto === 'fasgo' ? 'fasgo' : 'bcnatal';
       document.querySelectorAll('.proto-btn').forEach(btn => {
-        const on = btn.dataset.proto === state.protocol;
-        btn.className = 'proto-btn px-2.5 py-1 rounded-lg font-bold transition ' + (on
-          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
-          : 'text-zinc-500 dark:text-zinc-400');
+        setAttr(btn, 'data-active', btn.dataset.proto === state.protocol ? 'true' : 'false');
       });
-      recalcAll();
+      scheduleRecalc();
     }
 
     function setEco1tMode(mode) {
@@ -3065,22 +3206,11 @@
       const isEg = state.eco1tInputType === 'eg';
       const subEg = document.getElementById('eco1t-sub-eg');
       const subLcc = document.getElementById('eco1t-sub-lcc');
-      const btnEg = document.getElementById('btn-eco1t-eg');
-      const btnLcc = document.getElementById('btn-eco1t-lcc');
-
+      setAttr(document.getElementById('btn-eco1t-eg'), 'data-active', isEg ? 'true' : 'false');
+      setAttr(document.getElementById('btn-eco1t-lcc'), 'data-active', !isEg ? 'true' : 'false');
       if (subEg) subEg.classList.toggle('hidden', !isEg);
       if (subLcc) subLcc.classList.toggle('hidden', isEg);
-      if (btnEg) {
-        btnEg.className = 'px-3 py-1 rounded-lg font-semibold transition ' + (isEg
-          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
-          : 'text-zinc-500 dark:text-zinc-400');
-      }
-      if (btnLcc) {
-        btnLcc.className = 'px-3 py-1 rounded-lg font-semibold transition ' + (!isEg
-          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
-          : 'text-zinc-500 dark:text-zinc-400');
-      }
-      recalcAll();
+      scheduleRecalc();
     }
 
     function applyTheme(isDark) {
@@ -3165,35 +3295,66 @@
     }
 
     function bindEvents() {
+      // Habilita pseudo-clase :active instantánea en iOS Safari sin bloquear el scroll
+      document.addEventListener('touchstart', () => {}, { passive: true });
+
       // Tabs (escritorio + dock móvil)
       document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          switchTab(btn.dataset.tab);
+        });
       });
 
       // Selector protocolo (BCNatal / FASGO)
       document.querySelectorAll('.proto-btn').forEach(btn => {
-        btn.addEventListener('click', () => setProtocol(btn.dataset.proto));
+        btn.addEventListener('click', () => {
+          triggerHaptic(6);
+          setProtocol(btn.dataset.proto);
+        });
       });
 
       // Header quick actions
       document.getElementById('btn-quick-copy').addEventListener('click', () => {
+        triggerHaptic(10);
+        recalcAll();
         copyTextSafe(buildHCText(), 'Evolución HC copiada');
       });
-      document.getElementById('btn-install-app').addEventListener('click', openInstallModal);
+      document.getElementById('btn-install-app').addEventListener('click', () => {
+        triggerHaptic(6);
+        openInstallModal();
+      });
       const btnNat = document.getElementById('btn-native-install');
       if (btnNat) btnNat.addEventListener('click', openInstallModal);
       document.getElementById('btn-theme').addEventListener('click', () => {
+        triggerHaptic(6);
         applyTheme(!document.documentElement.classList.contains('dark'));
       });
-      document.getElementById('btn-reset').addEventListener('click', resetPatientAll);
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        triggerHaptic(12);
+        resetPatientAll();
+      });
 
-      // EG manual directa en encabezado
+      // EG manual directa en encabezado (borra '0' al tocar y restaura '0' al salir si queda vacío)
       ['quick-eg-w', 'quick-eg-d'].forEach(id => {
         const el = document.getElementById(id);
-        el.addEventListener('focus', () => el.select());
+        el.addEventListener('focus', () => {
+          if (el.value === '0') {
+            el.value = '';
+          } else {
+            setTimeout(() => { try { el.select(); } catch (e) {} }, 0);
+          }
+        });
+        el.addEventListener('blur', () => {
+          if (el.value === '') {
+            el.value = '0';
+            state.gaSourceMode = 'manual';
+            scheduleRecalc();
+          }
+        });
         el.addEventListener('input', () => {
           state.gaSourceMode = 'manual';
-          recalcAll();
+          scheduleRecalc();
         });
       });
 
@@ -3204,7 +3365,7 @@
           if (inp.value !== masked) inp.value = masked;
           if (inp.id === 'input-fpp') state.gaSourceMode = 'fpp';
           else if (inp.id === 'input-fum' || inp.id === 'input-us-date') state.gaSourceMode = 'calc';
-          recalcAll();
+          scheduleRecalc();
         });
         inp.addEventListener('blur', () => {
           const exp = expandShortYear(inp.value);
@@ -3212,7 +3373,7 @@
             inp.value = exp;
             if (inp.id === 'input-fpp') state.gaSourceMode = 'fpp';
             else if (inp.id === 'input-fum' || inp.id === 'input-us-date') state.gaSourceMode = 'calc';
-            recalcAll();
+            scheduleRecalc();
           }
         });
       });
@@ -3233,12 +3394,12 @@
       });
 
       // Eco 1T submodos e inputs
-      document.getElementById('btn-eco1t-eg').addEventListener('click', () => setEco1tMode('eg'));
-      document.getElementById('btn-eco1t-lcc').addEventListener('click', () => setEco1tMode('lcc'));
+      document.getElementById('btn-eco1t-eg').addEventListener('click', () => { triggerHaptic(6); setEco1tMode('eg'); });
+      document.getElementById('btn-eco1t-lcc').addEventListener('click', () => { triggerHaptic(6); setEco1tMode('lcc'); });
       ['input-lcc', 'input-us-w', 'input-us-d'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
           state.gaSourceMode = 'calc';
-          recalcAll();
+          scheduleRecalc();
         });
       });
       document.getElementById('btn-clear-dating').addEventListener('click', clearDatingInputs);
@@ -3246,12 +3407,12 @@
       // Biometría / PFE
       document.getElementById('input-efw-manual').addEventListener('input', () => {
         state.efwSource = 'manual';
-        recalcAll();
+        scheduleRecalc();
       });
       ['bio-dbp', 'bio-cc', 'bio-ca', 'bio-lf'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
           state.efwSource = 'bio';
-          recalcAll();
+          scheduleRecalc();
         });
       });
       document.getElementById('btn-toggle-bio').addEventListener('click', () => {
@@ -3275,8 +3436,8 @@
       ['dop-au-pi', 'dop-au-flow', 'dop-acm-pi', 'dop-acm-psv', 'dop-uta-r', 'dop-uta-l', 'dop-dv-pi', 'dop-dv-flow', 'dop-ctg', 'input-sflt1', 'input-plgf', 'pe-tas', 'pe-tad', 'pe-uta-1t', 'pe-plgf-1t'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-          el.addEventListener('input', recalcAll);
-          el.addEventListener('change', recalcAll);
+          el.addEventListener('input', scheduleRecalc);
+          el.addEventListener('change', scheduleRecalc);
         }
       });
       document.querySelectorAll('.pe-maj, .pe-mod').forEach(chk => {
@@ -3311,6 +3472,7 @@
       document.getElementById('cervix-mm').addEventListener('input', () => { computeGuardia(); buildHCText(); });
       document.querySelectorAll('.guide-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          triggerHaptic(6);
           state.activeGuide = btn.dataset.guide;
           renderGuardiaGuide();
         });
@@ -3319,6 +3481,7 @@
       // HC & Pase
       document.querySelectorAll('.prof-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          triggerHaptic(6);
           state.textProfile = btn.dataset.profile;
           updateProfileButtons();
           buildHCText();
@@ -3373,6 +3536,7 @@
       switchTab('datacion');
       setEco1tMode('eg');
       setProtocol('bcnatal');
+      recalcAll();
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
