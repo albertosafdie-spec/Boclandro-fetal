@@ -635,16 +635,7 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
   <div id="ecoPastePanel" hidden class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-white/[0.08] space-y-2">
     <label for="ecoPasteInput" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Pegá el texto de un informe digital (se procesa al instante sin OCR)</label>
     <textarea id="ecoPasteInput" rows="4" class="w-full rounded-xl glass-input p-3 text-xs font-mono" placeholder="Pegá acá el informe (ej. FECHA: 10/08/2026, DBP 76 mm, CC 275 mm, CA 260 mm, LF 56 mm, PFE 1530 g, IP AU 0,98, IP AUD 0,64, IP AUI 0,74...)"></textarea>
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 text-[11px]">
-        <span class="font-semibold text-zinc-500">Perfil:</span>
-        <select id="ecoProfilePaste" class="h-9 rounded-xl glass-input px-2.5 text-xs font-semibold">
-          <option value="auto">Auto (estándar)</option>
-          <option value="ge">GE Voluson</option>
-          <option value="mindray">Mindray</option>
-          <option value="samsung">Samsung</option>
-        </select>
-      </div>
+    <div class="flex items-center justify-end">
       <button type="button" id="ecoParseTextBtn" class="h-9 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">Analizar texto</button>
     </div>
   </div>
@@ -662,18 +653,7 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
           <button type="button" id="ecoAddPhoto" class="h-9 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" title="Escaneá otra hoja o pantalla y sumá los datos a esta misma revisión">＋ Sumar foto</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <select id="ecoFilterMode" class="h-9 rounded-xl glass-input px-2.5 text-xs font-semibold" title="Filtro de imagen">
-            <option value="auto">Filtro: Auto (grilla)</option>
-            <option value="otsu">Filtro: Otsu (papel tenue)</option>
-            <option value="invert">Filtro: Monitor oscuro</option>
-          </select>
-          <select id="ecoProfile" class="h-9 rounded-xl glass-input px-2.5 text-xs font-semibold" title="Perfil de ecógrafo">
-            <option value="auto">Ecógrafo: Auto</option>
-            <option value="ge">GE Voluson</option>
-            <option value="mindray">Mindray</option>
-            <option value="samsung">Samsung</option>
-          </select>
-          <button type="button" id="ecoRescan" class="h-9 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">Releer</button>
+          <button type="button" id="ecoRescan" class="h-9 px-3.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">Releer</button>
         </div>
       </div>
 
@@ -4970,14 +4950,15 @@ const ecoRead=el('ecoRead'), cropWrap=el('ecoCropWrap'), cropCanvas=el('ecoCropC
 const progWrap=el('ecoProgressWrap'), progBar=el('ecoProgressBar'), progPct=el('ecoProgressPct'), progLbl=el('ecoProgressLabel');
 const rawPre=el('ecoRawPreview'), toggleRawBtn=el('ecoToggleRaw'), toggleBinBtn=el('ecoToggleBin'), diffBanner=el('ecoDiffBanner'), cohBanner=el('ecoCoherenceBanner'), bulkWrap=el('ecoBulkWrap');
 const twinBar=el('ecoTwinBar'), twinMsg=el('ecoTwinMsg'), savePrevBtn=el('ecoSavePrev'), expSlider=el('ecoExposure'), expVal=el('ecoExposureVal');
-let source=null, currentPhoto=null, currentTurn=null, baseRotatedImg=null, showBin=false, cropMode=false, cropRect=null, pinnedImg=false, appendPending=false, photoCount=0, version=0, entries=[], lastRawText='', lastSourceKind='photo';
+let source=null, currentPhoto=null, currentTurn=null, baseRotatedImg=null, lastBinCanvas=null, showBin=false, cropMode=false, cropRect=null, pinnedImg=false, appendPending=false, photoCount=0, version=0, entries=[], lastRawText='', lastSourceKind='photo';
 let targetFetus='single', detectedTwin=false;
 const weight='input-efw-manual';
 
 // Opt #1: Caché local de modelos Base64 + Pool reutilizable de Worker Tesseract (TTL 90s)
 const _b64Cache={};
 let _cachedWorkerUrl=null;
-let _poolWorker=null, _poolLang=null, _poolBusy=false, _poolIdleTimer=null, _poolLogger=null;
+let _poolWorker=null, _poolLang=null, _poolBusy=false, _poolIdleTimer=null, _poolLogger=null, _poolWarmPromise=null;
+const TESS_PARAMS={tessedit_pageseg_mode:'6', tessedit_do_invert:'0'};
 
 function getModelBytes(id){
   if(!_b64Cache[id]){
@@ -4998,22 +4979,47 @@ function getWorkerUrl(){
 function killPoolWorker(){
   clearTimeout(_poolIdleTimer);
   _poolIdleTimer=null;
+  _poolWarmPromise=null;
   const w=_poolWorker;
   _poolWorker=null; _poolLang=null; _poolBusy=false;
   if(w){try{w.terminate();}catch{}}
 }
 function schedulePoolIdle(){
   clearTimeout(_poolIdleTimer);
-  _poolIdleTimer=setTimeout(()=>killPoolWorker(), 90000);
+  _poolIdleTimer=setTimeout(()=>killPoolWorker(), 120000);
+}
+function prewarmWorker(){
+  if(_poolWorker||_poolWarmPromise||_poolBusy)return;
+  clearTimeout(_poolIdleTimer);
+  const url=getWorkerUrl();
+  _poolWarmPromise=(async()=>{
+    try{
+      const w=await Tesseract.createWorker([{code:'spa',data:getModelBytes('spaData')}],1,{
+        workerPath:url,workerBlobURL:false,cacheMethod:'none',
+        errorHandler:()=>{killPoolWorker();},
+        logger:m=>{if(_poolLogger)_poolLogger(m);}
+      });
+      await w.setParameters(TESS_PARAMS);
+      _poolWorker=w; _poolLang='spa';
+      if(!_poolBusy)schedulePoolIdle();
+      return w;
+    }catch{
+      return null;
+    }finally{
+      _poolWarmPromise=null;
+    }
+  })();
 }
 async function acquireWorker(lang, dataId, failure, onLog){
   clearTimeout(_poolIdleTimer);
   if(_poolBusy){
-    // Si había otro escaneo en curso (ej. usuario rotó rápido), terminamos el anterior
     killPoolWorker();
   }
   _poolBusy=true;
   _poolLogger=onLog||null;
+  if(_poolWarmPromise){
+    try{await Promise.race([_poolWarmPromise,failure]);}catch{}
+  }
   const url=getWorkerUrl();
   if(_poolWorker){
     try{
@@ -5021,7 +5027,7 @@ async function acquireWorker(lang, dataId, failure, onLog){
         await Promise.race([_poolWorker.reinitialize([{code:lang,data:getModelBytes(dataId)}],1),failure]);
         _poolLang=lang;
       }
-      await _poolWorker.setParameters({tessedit_pageseg_mode:'6'});
+      await _poolWorker.setParameters(TESS_PARAMS);
       return _poolWorker;
     }catch{
       killPoolWorker();
@@ -5031,10 +5037,10 @@ async function acquireWorker(lang, dataId, failure, onLog){
   }
   const w=await Promise.race([Tesseract.createWorker([{code:lang,data:getModelBytes(dataId)}],1,{
     workerPath:url,workerBlobURL:false,cacheMethod:'none',
-    errorHandler:err=>{killPoolWorker();},
+    errorHandler:()=>{killPoolWorker();},
     logger:m=>{if(_poolLogger)_poolLogger(m);}
   }),failure]);
-  await w.setParameters({tessedit_pageseg_mode:'6'});
+  await w.setParameters(TESS_PARAMS);
   _poolWorker=w; _poolLang=lang;
   return w;
 }
@@ -5050,29 +5056,44 @@ window.addEventListener('pagehide',()=>{
 });
 
 const FIELD_META={
-  'bio-dbp':{title:'Diámetro biparietal (DBP)',group:'Biometría y crecimiento',dest:'ficha',warn:[18,115],hard:[10,150]},
-  'bio-cc':{title:'Circunferencia cefálica (CC)',group:'Biometría y crecimiento',dest:'ficha',warn:[70,390],hard:[40,550]},
-  'bio-ca':{title:'Circunferencia abdominal (CA)',group:'Biometría y crecimiento',dest:'ficha',warn:[60,420],hard:[40,550]},
-  'bio-lf':{title:'Longitud femoral (LF)',group:'Biometría y crecimiento',dest:'ficha',warn:[12,92],hard:[5,130]},
-  'input-efw-manual':{title:'Peso fetal estimado (PFE)',group:'Biometría y crecimiento',dest:'ficha',warn:[150,5500],hard:[50,6999]},
-  'input-la-bvm':{title:'Líquido amniótico',group:'Biometría y crecimiento',dest:'ficha',warn:[0.5,20],hard:[0,60]},
-  'adecuado':{title:'Líquido amniótico',group:'Biometría y crecimiento',dest:'ficha'},
-  'presentacion':{title:'Presentación fetal',group:'Estática y vitalidad',dest:'ficha'},
-  'placenta':{title:'Ubicación placentaria',group:'Estática y vitalidad',dest:'ficha'},
-  'lcf':{title:'Latidos cardíacos fetales (LCF)',group:'Estática y vitalidad',dest:'ficha'},
-  'cervix-mm':{title:'Cervicometría (longitud cervical)',group:'Estática y vitalidad',dest:'ficha',warn:[25,55],hard:[3,80]},
-  'dop-au-pi':{title:'IP Arteria Umbilical (AU)',group:'Doppler fetal y uterino',dest:'ficha',warn:[0.4,3.5],hard:[0.1,6]},
-  'dop-au-flow':{title:'Flujo diastólico AU',group:'Doppler fetal y uterino',dest:'ficha'},
-  'dop-acm-pi':{title:'IP Arteria Cerebral Media (ACM)',group:'Doppler fetal y uterino',dest:'ficha',warn:[0.6,4.0],hard:[0.1,6]},
-  'dop-acm-psv':{title:'VPS-ACM (velocidad pico)',group:'Doppler fetal y uterino',dest:'ficha',warn:[12,130],hard:[5,220]},
-  'dop-uta-r':{title:'IP Uterina derecha',group:'Doppler fetal y uterino',dest:'ficha',warn:[0.3,3.5],hard:[0.1,6]},
-  'dop-uta-l':{title:'IP Uterina izquierda',group:'Doppler fetal y uterino',dest:'ficha',warn:[0.3,3.5],hard:[0.1,6]},
-  'dop-dv-pi':{title:'IP Ductus Venoso (DV)',group:'Doppler fetal y uterino',dest:'ficha',warn:[0.2,2.2],hard:[0.05,5]},
-  'dop-dv-flow':{title:'Onda a Ductus Venoso (DV)',group:'Doppler fetal y uterino',dest:'ficha'},
-  'eg':{title:'EG ecográfica (semanas+días)',group:'Encabezado del informe (solo transcripción)',dest:'hc'},
-  'ecoDate':{title:'Fecha del estudio',group:'Encabezado del informe (solo transcripción)',dest:'hc'},
-  'ecoDue':{title:'FPP por ecografía',group:'Encabezado del informe (solo transcripción)',dest:'hc'}
+  'ecoDate':{title:'Fecha del estudio',group:'1. Encabezado y vitalidad',dest:'hc'},
+  'extra-sit':{title:'Situación fetal',group:'1. Encabezado y vitalidad',dest:'hc'},
+  'presentacion':{title:'Presentación fetal',group:'1. Encabezado y vitalidad',dest:'ficha'},
+  'extra-dorso':{title:'Dorso fetal',group:'1. Encabezado y vitalidad',dest:'hc'},
+  'lcf':{title:'Latidos cardíacos fetales (LCF)',group:'1. Encabezado y vitalidad',dest:'ficha'},
+  'extra-mov':{title:'Movimientos fetales',group:'1. Encabezado y vitalidad',dest:'hc'},
+  'extra-fcf':{title:'FCF',group:'1. Encabezado y vitalidad',dest:'hc'},
+  'bio-dbp':{title:'Diámetro biparietal (DBP)',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[18,115],hard:[10,150]},
+  'bio-cc':{title:'Circunferencia cefálica (CC / PC)',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[70,390],hard:[40,550]},
+  'bio-ca':{title:'Circunferencia abdominal (CA / PA)',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[60,420],hard:[40,550]},
+  'bio-lf':{title:'Longitud femoral (LF)',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[12,92],hard:[5,130]},
+  'eg':{title:'EG por ecografía (semanas+días)',group:'2. Biometría, placenta y líquido amniótico',dest:'hc'},
+  'input-efw-manual':{title:'Peso fetal estimado (PFE)',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[150,5500],hard:[50,6999]},
+  'placenta':{title:'Ubicación placentaria',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha'},
+  'extra-grado':{title:'Grado placentario',group:'2. Biometría, placenta y líquido amniótico',dest:'hc'},
+  'input-la-bvm':{title:'Líquido amniótico',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[0.5,20],hard:[0,60]},
+  'adecuado':{title:'Líquido amniótico',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha'},
+  'ecoDue':{title:'FPP por ecografía',group:'2. Biometría, placenta y líquido amniótico',dest:'hc'},
+  'cervix-mm':{title:'Cervicometría (longitud cervical)',group:'2. Biometría, placenta y líquido amniótico',dest:'ficha',warn:[25,55],hard:[3,80]},
+  'extra-lcc':{title:'LCC (longitud céfalo-caudal)',group:'2. Biometría, placenta y líquido amniótico',dest:'hc'},
+  'extra-IRacm':{title:'IR ACM',group:'3. Doppler color',dest:'hc'},
+  'extra-IRau':{title:'IR umbilical (AUMB)',group:'3. Doppler color',dest:'hc'},
+  'extra-S/Dacm':{title:'S/D ACM',group:'3. Doppler color',dest:'hc'},
+  'extra-S/Dau':{title:'S/D umbilical (AUMB)',group:'3. Doppler color',dest:'hc'},
+  'dop-acm-pi':{title:'IP Arteria Cerebral Media (ACM)',group:'3. Doppler color',dest:'ficha',warn:[0.6,4.0],hard:[0.1,6]},
+  'dop-au-pi':{title:'IP Arteria Umbilical (AUMB)',group:'3. Doppler color',dest:'ficha',warn:[0.4,3.5],hard:[0.1,6]},
+  'dop-au-flow':{title:'Flujo diastólico AU',group:'3. Doppler color',dest:'ficha'},
+  'dop-acm-psv':{title:'VPS-ACM (velocidad pico)',group:'3. Doppler color',dest:'ficha',warn:[12,130],hard:[5,220]},
+  'dop-uta-r':{title:'IP Uterina derecha (AUD)',group:'3. Doppler color',dest:'ficha',warn:[0.3,3.5],hard:[0.1,6]},
+  'dop-uta-l':{title:'IP Uterina izquierda (AUI)',group:'3. Doppler color',dest:'ficha',warn:[0.3,3.5],hard:[0.1,6]},
+  'extra-notchD':{title:'Notch uterina derecha (AUD)',group:'3. Doppler color',dest:'hc'},
+  'extra-notchI':{title:'Notch uterina izquierda (AUI)',group:'3. Doppler color',dest:'hc'},
+  'extra-redist':{title:'Redistribución de flujo (ICU)',group:'3. Doppler color',dest:'hc'},
+  'dop-dv-pi':{title:'IP Ductus Venoso (DV)',group:'3. Doppler color',dest:'ficha',warn:[0.2,2.2],hard:[0.05,5]},
+  'dop-dv-flow':{title:'Onda a Ductus Venoso (DV)',group:'3. Doppler color',dest:'ficha'},
+  'extra-dv':{title:'Ductus venoso',group:'3. Doppler color',dest:'hc'}
 };
+const FIELD_ORDER=Object.keys(FIELD_META);
 
 const SELECT_OPTIONS={
   'presentacion':[['CEFÁLICA','Cefálica'],['PODÁLICA','Podálica'],['TRANSVERSA','Transversa']],
@@ -5093,7 +5114,6 @@ const specs=[
   ['bio-cc','CC|HC|PC','mm',45,false],
   ['bio-ca','CA|AC|PA','mm',45,false],
   ['bio-lf','LF|FL','mm',12,false],
-  ['cervix-mm','CERVICOMETRIA|LONGITUD CERVICAL|CANAL CERVICAL|CUELLO UTERINO','mm',5,false],
   [weight,'PFE|EFW|PESO FETAL ESTIMADO','g',1,true],
   ['input-la-bvm','BVM|MVP|DVP|ILA|AFI|MBV|BOLSILLO VERTICAL MAXIMO|BOLSILLO MAXIMO|MAXIMO BOLSILLO VERTICAL|BOLSA VERTICAL MAXIMA','cm',0,true],
   ['dop-au-pi','AU PI|UA PI|IP AU|PI UA|AU IP|AUMB IP|IP AUMB|UMB IP|IP UMB|IP UMBILICAL|IP ART\\.? UMBILICAL|ART\\.? UMBILICAL IP','',0,false],
@@ -5101,7 +5121,8 @@ const specs=[
   ['dop-dv-pi','IP DV|DV IP|PI DV|DV PI|IP DUCTUS VENOSO|DUCTUS VENOSO IP','',0,false],
   ['dop-acm-psv','ACM PSV|MCA PSV|PSV ACM|VPS ACM|ACM VPS|VPS-ACM','cm/s',0,true],
   ['dop-uta-r','IP UTERINA DERECHA|IP UTERINA D|IP UTA DER(?:ECHA)?|IP ART\\.? UTERINA DER(?:ECHA)?|IP A\\.? UTERINA DER(?:ECHA)?|IP UT\\.? DER(?:ECHA)?|IP A\\.?U\\.?D\\.?|A\\.?U\\.?D\\.? IP|IP AVD|AVD IP|IP AU D|AU D IP|UTA D IP|UTA DER(?:ECHA)? IP|UTERINA DER(?:ECHA)? IP|UTERINA D IP','',0,false],
-  ['dop-uta-l','IP UTERINA IZQUIERDA|IP UTERINA I|IP UTA IZQ(?:UIERDA)?|IP ART\\.? UTERINA IZQ(?:UIERDA)?|IP A\\.? UTERINA IZQ(?:UIERDA)?|IP UT\\.? IZQ(?:UIERDA)?|IP A\\.?U\\.?I\\.?|A\\.?U\\.?I\\.? IP|IP AVI|AVI IP|IP AU I|AU I IP|UTA I IP|UTA IZQ(?:UIERDA)? IP|UTERINA IZQ(?:UIERDA)? IP|UTERINA I IP','',0,false]
+  ['dop-uta-l','IP UTERINA IZQUIERDA|IP UTERINA I|IP UTA IZQ(?:UIERDA)?|IP ART\\.? UTERINA IZQ(?:UIERDA)?|IP A\\.? UTERINA IZQ(?:UIERDA)?|IP UT\\.? IZQ(?:UIERDA)?|IP A\\.?U\\.?I\\.?|A\\.?U\\.?I\\.? IP|IP AVI|AVI IP|IP AU I|AU I IP|UTA I IP|UTA IZQ(?:UIERDA)? IP|UTERINA IZQ(?:UIERDA)? IP|UTERINA I IP','',0,false],
+  ['cervix-mm','CERVICOMETRIA|LONGITUD CERVICAL|CANAL CERVICAL|CUELLO UTERINO','mm',5,false]
 ];
 
 function hasNegBefore(line, idx){
@@ -5126,20 +5147,15 @@ function normPlacentalGrade(rawVal){
   return '';
 }
 
-function getProfile(){
-  return (el('ecoPastePanel')&&!el('ecoPastePanel').hidden?el('ecoProfilePaste')?.value:el('ecoProfile')?.value)||'auto';
-}
-
-function normalizeByProfile(text, profile){
-  let out=text;
-  if(profile==='ge'){
-    out=out.replace(/\bUMB\s+ART\b/g,'AU').replace(/\bMCA\s+PSV\b/g,'ACM PSV').replace(/\bUT\.?\s*A\.?\s*RT\b/g,'IP UTERINA DERECHA').replace(/\bUT\.?\s*A\.?\s*LT\b/g,'IP UTERINA IZQUIERDA');
-  }else if(profile==='mindray'){
-    out=out.replace(/\bDVP\b/g,'BVM').replace(/\bUMBA\b/g,'AU').replace(/\bRT\s+UTA\b/g,'IP UTERINA DERECHA').replace(/\bLT\s+UTA\b/g,'IP UTERINA IZQUIERDA');
-  }else if(profile==='samsung'){
-    out=out.replace(/\bMVP\b/g,'BVM').replace(/\bUA-PI\b/g,'IP AU').replace(/\bMCA-PI\b/g,'IP ACM').replace(/\bR-UTA\b/g,'IP UTERINA DERECHA').replace(/\bL-UTA\b/g,'IP UTERINA IZQUIERDA');
-  }
-  return out;
+function normalizeAllAliases(text){
+  return text
+    .replace(/\bUMB\s+ART\b|\bUMBA\b/g,'AU')
+    .replace(/\bUA-PI\b/g,'IP AU')
+    .replace(/\bMCA-PI\b/g,'IP ACM')
+    .replace(/\bMCA\s+PSV\b/g,'ACM PSV')
+    .replace(/\b(?:DVP|MVP)\b/g,'BVM')
+    .replace(/\b(?:UT\.?\s*A\.?\s*RT|RT\s+UTA|R-UTA)\b/g,'IP UTERINA DERECHA')
+    .replace(/\b(?:UT\.?\s*A\.?\s*LT|LT\s+UTA|L-UTA)\b/g,'IP UTERINA IZQUIERDA');
 }
 
 function parse(text){
@@ -5254,7 +5270,7 @@ function extraFindings(text, fromText=false){
     else if((m=line.match(/\bSIN\s+NOTCH(?:\s+PROTODIASTOLICO)?\s+(?:BILATERAL|EN\s+AMBAS\s+UTERINAS)\b/))){add('notchD','Notch uterina D','AUSENTE',m[0]);add('notchI','Notch uterina I','AUSENTE',m[0]);}
     if(/\bA\.?[UV]\.?[D0]\.?\b.*\bA\.?[UV]\.?[I1L]\.?\b|\bUTERINA\s+DER\w*\b.*\bUTERINA\s+IZQ\w*\b/.test(line)){
       for(const l of lines.slice(i+1,i+5)){
-        const n=l.match(/\bNOTCH\s*[:=]?\s*(AUSENTE|PRESENTE)\s+(?:NOTCH\s*[:=]?\s*)?(AUSENTE|PRESENTE)\b/);
+        const n=l.match(/\bNO[TI1]CH\b[^\nA-Z]{0,4}(AUSENTE|PRESENTE)[^\nA-Z]{1,8}(?:NO[TI1]CH\b[^\nA-Z]{0,4})?(AUSENTE|PRESENTE)\b/);
         if(n){add('notchD','Notch uterina D',n[1],n[0]);add('notchI','Notch uterina I',n[2],n[0]);break}
       }
     }
@@ -5277,7 +5293,6 @@ function extraFindings(text, fromText=false){
 }
 
 function report(raw, fromText=false){
-  const prof=getProfile();
   // Preserva barras/letras itálicas (|, !, L, 1, /, HI) cuando son grados romanos tras GRADO/MADUREZ/GRANNUM
   let pre=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
   pre=pre.replace(/(\b(?:GRAD[O0P]{1,2}|6RADO|GDO|GR\.?|MADUR(?:EZ|ACION)(?:\s+PLACENTARIA)?|GRANNUM)\s*[:=-]?\s*)(HI|[|!IL1\/\\]{1,3})(?=$|[\s,.;:)\/-])/g,(_,p,r)=>{
@@ -5287,7 +5302,7 @@ function report(raw, fromText=false){
   // Normaliza errores comunes de OCR en etiquetas IP (1P / LP / |P) y arterias (A.UMB, AU1/AUL/AVI -> AUI, AU0/AVD -> AUD)
   pre=pre.replace(/\b[1LI|]P\b(?=\s*[:=]?\s*\d[.,]\d)/g,'IP');
   pre=pre.replace(/\bA\.?[UV]\.?[1L]\b/g,'AUI').replace(/\bA\.?[UV]\.?0\b/g,'AUD').replace(/\bA\.\s*UMB\b/g,'AUMB');
-  const text=normalizeByProfile(pre.replace(/[|_°"“”\[\]{}~]/g,' ').replace(/[ \t]+/g,' '), prof);
+  const text=normalizeAllAliases(pre.replace(/[|_°"“”\[\]{}~]/g,' ').replace(/[ \t]+/g,' '));
   detectedTwin=/\b(GEMELAR(?:ES)?|GEMELOS|FETO\s*[12AB]\b|DOS FETOS|BICORIAL|MONOCORIAL)\b/.test(text);
   const clean=text.replace(/PESO *FETAL *ESTI[MN]ADO *(?:DE)?|PESO *APRO[XZ]\w*\.?/g,'PFE ').replace(/\b(?:MVB|MYB|MV8)\b/g,'BVM').replace(/\b[TI]MM\b/g,'MM');
   const found=parse(clean).filter(x=>x.n<=({'bio-dbp':150,'bio-ca':550,'bio-cc':550,'bio-lf':130}[x.id]||Infinity));
@@ -5302,7 +5317,7 @@ function report(raw, fromText=false){
       const value=normDateMatch(date);
       if(value){
         if(/FPP|PROBABLE.*PARTO/.test(line))add('ecoDue','FPP por ecografía',value,'date',date[0]);
-        else if(!/REFERENCIA|NACIMIENTO|F\.?\s*NAC|\bFUM\b|ULTIMA MENSTRUACION/.test(line)&&/(?:^\W*(?:FECHA(?: DE(?:L)? ESTUDIO| ECO)?|ESTUDIO)|ECO(?:GRAFIA)? OBSTETRICA|ECODOPPLER)/.test(line))add('ecoDate','Fecha del estudio',value,'date',date[0]);
+        else if(!/REFERENCIA|NACIMIENTO|F\.?\s*NAC|\bFUM\b|ULTIMA MENSTRUACION/.test(line)&&/(?:\bFECHA(?:\s+DE(?:L)?\s+ESTUDIO|\s+ECO)?\b|\bESTUDIO\b|ECO(?:GRAFIA)?\s+OBSTETRICA|ECODOPPLER)/.test(line))add('ecoDate','Fecha del estudio',value,'date',date[0]);
       }
     }
     const eg=line.match(/(?:EDAD GESTACIONAL(?: PROMEDIO)?|EG\s*[.:=-]?\s*(?:ECO(?:GRAFICA)?|POR\s+ECO(?:GRAFIA)?|PROM(?:EDIO)?)|EG\s*[.:=-]?.{0,10}ECOGRAF)[^\d\n]{0,22}(\d{1,2})(?:\s*(?:[,.+]|SEM(?:ANAS)?\s*|S\s*)(\d))?(?:\s*(?:SEM(?:ANAS)?|S|D(?:IAS)?))?\b/);
@@ -5535,12 +5550,6 @@ document.querySelectorAll('.eco-fetus-btn').forEach(b=>{
   b.addEventListener('click', ()=>{setTargetFetus(b.dataset.fetus);});
 });
 
-// Sincroniza selector de perfil de ecógrafo entre modo Foto y modo Pegar texto
-if(el('ecoProfile')&&el('ecoProfilePaste')){
-  el('ecoProfile').addEventListener('change',()=>{el('ecoProfilePaste').value=el('ecoProfile').value;});
-  el('ecoProfilePaste').addEventListener('change',()=>{el('ecoProfile').value=el('ecoProfilePaste').value;});
-}
-
 // Opt #2: Slider de exposición / contraste fino
 if(expSlider&&expVal){
   expSlider.addEventListener('input',()=>{
@@ -5681,6 +5690,7 @@ el('ecoPinImg').onclick=()=>{
   setPinnedImg(!pinnedImg);
 };
 el('ecoAddPhoto').onclick=()=>{
+  prewarmWorker();
   appendPending=true;
   setEcoMode('photo');
   file.value='';
@@ -5698,7 +5708,7 @@ el('ecoRotR').onclick=()=>{if(!currentPhoto)return;currentTurn=((currentTurn||0)
 el('ecoRot180').onclick=()=>{if(!currentPhoto)return;currentTurn=((currentTurn||0)+2)%4;cropRect=null;el('ecoCropClear').hidden=true;scan(currentPhoto,currentTurn);};
 el('ecoRescan').onclick=()=>{if(!currentPhoto)return;cropMode=false;el('ecoCropToggle').setAttribute('data-active','false');scan(currentPhoto,currentTurn);};
 toggleRawBtn.onclick=()=>{rawPre.hidden=!rawPre.hidden;toggleRawBtn.textContent=rawPre.hidden?'Ver texto leído':'Ocultar texto leído';};
-toggleBinBtn.onclick=()=>{showBin=!showBin;cropMode=false;el('ecoCropToggle').setAttribute('data-active','false');toggleBinBtn.textContent=showBin?'Ver foto normal':'Ver filtro B/N';syncImgView();};
+toggleBinBtn.onclick=()=>{showBin=!showBin;if(showBin&&lastBinCanvas&&!binImg.getAttribute('src'))binImg.src=lastBinCanvas.toDataURL('image/png');cropMode=false;el('ecoCropToggle').setAttribute('data-active','false');toggleBinBtn.textContent=showBin?'Ver foto normal':'Ver filtro B/N';syncImgView();};
 binImg.onclick=()=>binImg.classList.toggle('big');
 
 function isCriticalAlertRow(x, val){
@@ -5832,85 +5842,84 @@ function mergeWithPreviousEntries(prevList, nextList, pNum){
 
 async function localReview(values,raw,canvas,worker,token,failure,mergeCtx=null){
   const isDop=t=>/ECODOPPLER|AUMB|NOTCH|\bIP\s*A\.?U|\bIP\s*ACM|\bA\.?U\.?D\b|\bA\.?U\.?I\b|UTERINA/i.test(t);
-  try{await focusTable(canvas,worker,values,raw,failure)}catch{} if(token!==version)return;
   let dop=isDop(raw)||values.some(x=>x.id.startsWith('dop-'));
   const has=id=>values.some(x=>x.id===id);
-  const base=['bio-dbp','bio-cc','bio-ca','bio-lf',weight,'ecoDate','ecoDue','eg','presentacion','placenta','lcf','extra-grado'];
-  const hasEngHints=/\b(?:BPD|HC|AC|FL|EFW|MCA|UA|MVP|DVP|AFI|EDD)\b/i.test(raw);
-  const missingCore=base.some(id=>!has(id))||!has('input-la-bvm')||(dop&&absent(values,ipKeys).length>0);
+  const mergeFound=(list, tag)=>{
+    let added=0;
+    for(const x of list){
+      if(has(x.id)||list.filter(y=>y.id===x.id).length!==1)continue;
+      if(x.id==='adecuado'&&has('input-la-bvm'))continue;
+      if(x.mode&&has('adecuado')){const idxAd=values.findIndex(y=>y.id==='adecuado');if(idxAd!==-1)values.splice(idxAd,1);}
+      values.push({...x,review:true,raw:tag+x.raw});added++;
+    }
+    return added;
+  };
   let status='',count=0, combinedRaw=raw;
-  // Con modelo español ya activo en pasada 1, solo pasamos a inglés si hay siglas EN o faltan datos clave
-  if(hasEngHints||missingCore){
-    setProgress(65,'Segunda pasada con modelo inglés…');
-    msg.textContent='Completando siglas técnicas con modelo inglés…';
+
+  // 1) Tabla Doppler ampliada (1 pasada rápida de ~0,8 s) si es Doppler y falta algún IP/IR/SD/Notch
+  const missingDop=dop&&(!has('dop-uta-r')||!has('dop-uta-l')||!has('dop-au-pi')||!has('dop-acm-pi')||!has('extra-notchD')||!has('extra-IRacm'));
+  if(!cropRect&&missingDop&&canvas.gridMask){
+    try{
+      setProgress(68,'Leyendo tablas Doppler ampliadas…');
+      const extraDop=await Promise.race([readDop(canvas,worker),failure]);
+      if(token===version&&extraDop){
+        combinedRaw+='\n--- TABLA DOPPLER ---\n'+extraDop;
+        count+=mergeFound(report(extraDop,false),'Tabla Doppler · ');
+      }
+    }catch{}
+  }
+  if(token!==version)return;
+
+  // 2) Ampliación puntual de encabezado/tabla solo si faltan campos críticos
+  const needFocus=!cropRect&&(canvas.width/canvas.height>.84?(specs.slice(0,4).some(([id])=>!has(id))):(!has('ecoDate')||!has('dop-uta-r')||!has('dop-uta-l')));
+  if(needFocus){
+    try{setProgress(76,'Revisando encabezado y tabla…');await focusTable(canvas,worker,values,combinedRaw,failure);}catch{}
+    if(token!==version)return;
+  }
+
+  // 3) Pasada inglés SOLO si hay siglas en inglés o se leyeron muy pocos campos (<3 core)
+  const hasEngHints=/\b(?:BPD|HC|AC|FL|EFW|MCA|UA|MVP|DVP|AFI|EDD)\b/i.test(combinedRaw);
+  const coreCount=['bio-dbp','bio-cc','bio-ca','bio-lf',weight,'dop-au-pi','dop-acm-pi'].filter(has).length;
+  if(hasEngHints||coreCount<3){
+    setProgress(82,'Verificando siglas técnicas…');
     try{
       const data=getModelBytes('ecoData');
       await Promise.race([worker.reinitialize([{code:'eng',data}],1),failure]);
       _poolLang='eng';
-      await worker.setParameters({tessedit_pageseg_mode:'6'});
+      await worker.setParameters(TESS_PARAMS);
       const second=await Promise.race([worker.recognize(canvas,{}, {text:true,blocks:false,hocr:false,tsv:false}),failure]);
       if(token!==version)return;
-      combinedRaw += '\n--- INGLÉS ---\n' + second.data.text;
+      combinedRaw+='\n--- INGLÉS ---\n'+second.data.text;
       const retry=report(second.data.text, false);
       dop=dop||isDop(second.data.text)||retry.some(x=>x.id.startsWith('dop-'));
-      for(const x of retry){
-        if(!cropRect&&canvas.width/canvas.height>.84&&x.id.startsWith('bio-'))continue;
-        if(has(x.id)||retry.filter(y=>y.id===x.id).length!==1)continue;
-        if(x.id==='adecuado'&&has('input-la-bvm'))continue;
-        if(x.mode&&has('adecuado')){
-          const idxAd=values.findIndex(y=>y.id==='adecuado');
-          if(idxAd!==-1)values.splice(idxAd,1);
-        }
-        values.push({...x,review:true,raw:'Segunda lectura · '+x.raw});count++;
-      }
-      status=count?'Segunda lectura · '+count+(count===1?' dato recuperado. ':' datos recuperados. ')+'Marcá solo los verificados. ':'';
-    }catch{status='No se completó la segunda lectura. '}
-  }
-  if(token!==version)return;
-  // Segunda oportunidad específica para tabla Doppler si siguen faltando AUD/AUI, ACM/AU o Notch
-  if(!cropRect&&dop&&(!has('dop-uta-r')||!has('dop-uta-l')||!has('dop-au-pi')||!has('dop-acm-pi')||!has('extra-notchD'))&&canvas.gridMask){
-    try{
-      setProgress(80,'Ampliando tablas Doppler…');
-      const extraDop=await Promise.race([readDop(canvas,worker),failure]);
-      if(token===version&&extraDop){
-        combinedRaw+='\n--- TABLA DOPPLER ---\n'+extraDop;
-        for(const x of report(extraDop,false)){
-          if(!has(x.id)&&(x.id==='dop-uta-r'||x.id==='dop-uta-l'||x.id==='dop-au-pi'||x.id==='dop-acm-pi'||x.id==='extra-notchD'||x.id==='extra-notchI')){
-            values.push({...x,review:true,raw:'Tabla Doppler ampliada · '+x.raw});count++;
-          }
-        }
-      }
+      count+=mergeFound(retry.filter(x=>!(!cropRect&&canvas.width/canvas.height>.84&&x.id.startsWith('bio-'))),'Segunda lectura · ');
     }catch{}
   }
   if(token!==version)return;
-  // Pasada de rescate automática con contraste suave si la foto tiene sombras y siguen faltando datos clave
-  const needRescue=canvas.rawSrcImg&&((values.length<4)||(dop&&(!has('dop-uta-r')||!has('dop-uta-l')||!has('dop-au-pi')||!has('dop-acm-pi')))||(!has('extra-grado')&&/PLACENTA/i.test(combinedRaw)));
-  if(needRescue){
+
+  // 4) Rescate automático con contraste suave SOLO si la hoja tenía mucha sombra y siguen faltando datos críticos
+  const missingBothUta=dop&&(!has('dop-uta-r')||!has('dop-uta-l'));
+  const missingBothFet=dop&&(!has('dop-au-pi')||!has('dop-acm-pi'));
+  if(canvas.rawSrcImg&&(values.length<4||missingBothUta||missingBothFet)){
     try{
-      setProgress(88,'Rescate con contraste suave…');
-      msg.textContent='Ajustando contraste local para recuperar zonas con sombra…';
-      const softCanvas=prepare(canvas.rawSrcImg, canvas.usedTurn||0, {crop:cropRect, filter:el('ecoFilterMode')?.value||'auto', exposure:(Number(expSlider?.value||0))+15, soft:true});
+      setProgress(90,'Rescate automático de sombras…');
+      const softCanvas=prepare(canvas.rawSrcImg, canvas.usedTurn||0, {crop:cropRect, exposure:(Number(expSlider?.value||0))+12, soft:true});
       let softRaw='';
-      if(values.length<4||!has('extra-grado')||!has('bio-dbp')||!has('bio-lf')){
+      if(values.length<4){
         const sRes=await Promise.race([worker.recognize(softCanvas,{}, {text:true,blocks:false,hocr:false,tsv:false}),failure]);
         if(token===version)softRaw+=sRes.data.text+'\n';
       }
-      if(!cropRect&&dop&&softCanvas.gridMask&&(!has('dop-uta-r')||!has('dop-uta-l')||!has('dop-au-pi')||!has('dop-acm-pi'))){
+      if(!cropRect&&(missingBothUta||missingBothFet)&&softCanvas.gridMask){
         softRaw+=await Promise.race([readDop(softCanvas,worker),failure]);
       }
       if(token===version&&softRaw.trim()){
-        combinedRaw+='\n--- RESCATE SUAVE ---\n'+softRaw;
-        const rescued=report(softRaw,false);
-        for(const x of rescued){
-          if(has(x.id)||rescued.filter(y=>y.id===x.id).length!==1)continue;
-          if(x.id==='adecuado'&&has('input-la-bvm'))continue;
-          if(x.mode&&has('adecuado')){const idxAd=values.findIndex(y=>y.id==='adecuado');if(idxAd!==-1)values.splice(idxAd,1);}
-          values.push({...x,review:true,raw:'Rescate contraste suave · '+x.raw});count++;
-        }
+        combinedRaw+='\n--- RESCATE ---\n'+softRaw;
+        count+=mergeFound(report(softRaw,false),'Rescate automático · ');
       }
     }catch{}
   }
   if(token!==version)return;
+
   if(mergeCtx){
     values=mergeWithPreviousEntries(mergeCtx.prevEntries, values, photoCount);
     combinedRaw=(mergeCtx.prevRaw?mergeCtx.prevRaw+'\n=== FOTO #'+photoCount+' ===\n':'')+combinedRaw;
@@ -5920,7 +5929,7 @@ async function localReview(values,raw,canvas,worker,token,failure,mergeCtx=null)
   if(combinedRaw.trim()){toggleRawBtn.hidden=false;rawPre.textContent=combinedRaw;}
   if(dop&&values.length)for(const k of absent(values,ipKeys))values.push({id:targets[k][0],label:targets[k][1],missing:true,n:'',unit:'',raw:'Sin lectura · completar si figura en la foto'});
   setProgress(100,'Lectura finalizada');
-  setTimeout(()=>setProgress(null), 450);
+  setTimeout(()=>setProgress(null), 350);
   render(values);
   const recovered=values.filter(x=>x.review).length;
   const multiBadge=photoCount>1?'['+photoCount+' fotos combinadas] ':'';
@@ -5932,7 +5941,7 @@ function clear(keepPhoto=false){
   version++;apply.hidden=false;
   if(!keepPhoto){
     if(source)URL.revokeObjectURL(source);
-    source=null;currentPhoto=null;currentTurn=null;baseRotatedImg=null;showBin=false;cropMode=false;cropRect=null;
+    source=null;currentPhoto=null;currentTurn=null;baseRotatedImg=null;lastBinCanvas=null;showBin=false;cropMode=false;cropRect=null;
     img.removeAttribute('src');img.className='';img.hidden=false;
     binImg.removeAttribute('src');binImg.className='';binImg.hidden=true;
     cropCanvas.hidden=true;cropHint.hidden=true;cropWrap.hidden=true;imgTools.hidden=true;
@@ -6016,13 +6025,15 @@ function render(values){
       ? 'Texto analizado al instante. Verificá los valores antes de confirmar. La EG, fecha y FPP del informe no alteran la datación de la ficha.'
       : 'Revisá cada fila tildada. Los ítems en celeste o ámbar requieren verificación visual. La EG, fecha y FPP del informe no alteran la datación de la ficha.')
     : (lastSourceKind==='text'
-      ? 'No se reconocieron medidas compatibles en el texto pegado. Probá cambiar el perfil de ecógrafo o revisar las abreviaturas.'
-      : 'No se reconocieron medidas compatibles. Probá girar la foto, usar una zona de recorte o ajustar el contraste/filtro.');
+      ? 'No se reconocieron medidas compatibles en el texto pegado. Revisá las abreviaturas o pegá el informe completo.'
+      : 'No se reconocieron medidas compatibles. Probá girar la foto, marcar una zona de recorte o ajustar el contraste.');
 
-  const groupOrder=['Biometría y crecimiento','Doppler fetal y uterino','Estática y vitalidad','Encabezado del informe (solo transcripción)','Hallazgos complementarios (solo HC)'];
+  const orderIdx=id=>{const idx=FIELD_ORDER.indexOf(id);return idx===-1?999:idx;};
+  const ordered=[...values].sort((a,b)=>orderIdx(a.id)-orderIdx(b.id));
+  const groupOrder=['1. Encabezado y vitalidad','2. Biometría, placenta y líquido amniótico','3. Doppler color','Otros hallazgos (solo HC)'];
   const grouped=new Map(groupOrder.map(g=>[g,[]]));
-  for(const x of values){
-    const g=x.kind==='note'?'Hallazgos complementarios (solo HC)':(FIELD_META[x.id]?.group||'Hallazgos complementarios (solo HC)');
+  for(const x of ordered){
+    const g=FIELD_META[x.id]?.group||'Otros hallazgos (solo HC)';
     if(!grouped.has(g))grouped.set(g,[]);
     grouped.get(g).push(x);
   }
@@ -6148,8 +6159,8 @@ function render(values){
   update();
 }
 
-el('ecoPick').onclick=()=>{appendPending=false;setEcoMode('photo');file.value='';file.click();};
-el('ecoCamPick').onclick=()=>{appendPending=false;setEcoMode('photo');if(camFile){camFile.value='';camFile.click();}else{file.value='';file.click();}};
+el('ecoPick').onclick=()=>{prewarmWorker();appendPending=false;setEcoMode('photo');file.value='';file.click();};
+el('ecoCamPick').onclick=()=>{prewarmWorker();appendPending=false;setEcoMode('photo');if(camFile){camFile.value='';camFile.click();}else{file.value='';file.click();}};
 el('ecoCancel').onclick=()=>clear(false);
 img.onclick=()=>img.classList.toggle('big');
 const handlePhotoFile=f=>{
@@ -6191,35 +6202,33 @@ async function scan(photo, explicitTurn=null, append=false){
     }else if(explicitTurn!==null){
       currentTurn=explicitTurn;
     }
-    const filterMode=el('ecoFilterMode')?.value||'auto';
+    let reject;const failure=new Promise((_,fail)=>{reject=fail;timer=setTimeout(()=>reject(Error('timeout')),120000);});
+    const workerPromise=acquireWorker('spa','spaData',failure,m=>{
+      if(token===version&&m.status==='recognizing text'){
+        const p=18+Math.round(m.progress*46);
+        setProgress(p,photoCount>1?'Sumando foto #'+photoCount+'…':'Leyendo informe…');
+        msg.textContent='Leyendo informe… '+Math.round(m.progress*100)+' %';
+      }
+    });
     const exposure=Number(expSlider?.value||0);
-    const canvas=prepare(rawImg, currentTurn, {crop:cropRect, filter:filterMode, exposure});
+    const canvas=prepare(rawImg, currentTurn, {crop:cropRect, exposure});
     canvas.rawSrcImg=rawImg;
     canvas.usedTurn=currentTurn;
     baseRotatedImg=canvas.baseRotated;
+    lastBinCanvas=canvas;
+    binImg.removeAttribute('src');
     img.src=canvas.preview;
-    binImg.src=canvas.toDataURL('image/png');
     toggleBinBtn.hidden=false;
-    await img.decode().catch(()=>{});
+    if(showBin)binImg.src=canvas.toDataURL('image/png');
     syncImgView();
-    let reject;const failure=new Promise((_,fail)=>{reject=fail;timer=setTimeout(()=>reject(Error('timeout')),180000);});
-    const worker=await acquireWorker('spa','spaData',failure,m=>{
-      if(token===version&&m.status==='recognizing text'){
-        const p=15+Math.round(m.progress*45);
-        setProgress(p,photoCount>1?'Sumando foto #'+photoCount+' (español)…':'Leyendo informe (español)…');
-        msg.textContent='Leyendo informe en español… '+Math.round(m.progress*100)+' %';
-      }
-    });
+    const worker=await workerPromise;
     if(token!==version)return;
     const result=await Promise.race([worker.recognize(canvas,{}, {text:true,blocks:false,hocr:false,tsv:false}),failure]);
     if(token!==version)return;
-    let extra='';
-    if(!cropRect&&filterMode==='auto'){try{extra=await Promise.race([readDop(canvas,worker),failure])}catch{}}
-    if(token!==version)return;
-    let raw=result.data.text+'\n'+extra, values=report(raw, false);
+    let raw=result.data.text, values=report(raw, false);
     if(!values.length){
-      setProgress(55,'Reintentando sin filtro…');
-      msg.textContent='Segunda lectura local…';
+      setProgress(58,'Reintentando en color original…');
+      msg.textContent='Reintentando lectura directa…';
       const next=await Promise.race([worker.recognize(cropRect?canvas.preview:photo,{}, {text:true,blocks:false,hocr:false,tsv:false}),failure]);
       if(token!==version)return;
       raw=next.data.text; values=report(raw, false);
@@ -6228,7 +6237,7 @@ async function scan(photo, explicitTurn=null, append=false){
   }catch(e){
     broken=true;
     console.error(e);
-    if(token===version){setProgress(null);msg.textContent='No se pudo leer la imagen. Probá rotarla, usar una zona de recorte o ajustar el contraste/filtro.';}
+    if(token===version){setProgress(null);msg.textContent='No se pudo leer la imagen. Probá rotarla, marcar una zona de recorte o ajustar el contraste.';}
   }finally{clearTimeout(timer);releaseWorker(broken);}
 }
 
@@ -6381,7 +6390,6 @@ function estimateSkewAngle(srcCanvas){
 
 function prepare(img,turn=0,opts={}){
   const make=(w,h)=>{let c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c.getContext('2d',{willReadFrequently:true})};
-  const filterMode=opts.filter||'auto';
   const exposure=Number(opts.exposure||0);
   let iw=img.naturalWidth,ih=img.naturalHeight,top=0,end=ih;
   {
@@ -6413,13 +6421,14 @@ function prepare(img,turn=0,opts={}){
     sx=Math.round(opts.crop.x*baseW);sy=Math.round(opts.crop.y*baseH);
     sw=Math.max(20,Math.round(opts.crop.w*baseW));sh=Math.max(20,Math.round(opts.crop.h*baseH));
   }
-  let k=Math.min(3,((!opts.crop&&screenPhoto)?2200:1900)/Math.max(sw,sh));
+  const targetMax=(!opts.crop&&screenPhoto)?2000:1650;
+  let k=Math.min(3,targetMax/Math.max(sw,sh));
   let b=make(sw*k,sh*k);
   b.drawImage(baseCanvas,sx,sy,sw,sh,0,0,b.canvas.width,b.canvas.height);
   let w=b.canvas.width,h=b.canvas.height;
   b.canvas.baseRotated=baseCanvas;
   b.canvas.deskewDeg=deskewDeg;
-  b.canvas.preview=b.canvas.toDataURL('image/jpeg',0.92);
+  b.canvas.preview=b.canvas.toDataURL('image/jpeg',0.90);
 
   let p=b.getImageData(0,0,w,h),v=p.data,g=new Uint8Array(w*h);
   const gain=exposure?1+exposure/70:1;
@@ -6428,71 +6437,71 @@ function prepare(img,turn=0,opts={}){
     if(exposure)lum=Math.max(0,Math.min(255,Math.round((lum-128)*gain+128+exposure*0.45)));
     g[i]=lum;
   }
-  if(filterMode==='invert'||(filterMode==='auto'&&isDarkMonitor(g)))for(let i=0;i<g.length;i++)g[i]=255-g[i];
-  if(filterMode==='otsu'){
-    const thr=Math.max(20,Math.min(235,otsuThreshold(g)-Math.round(exposure*0.35)));
-    for(let i=0;i<g.length;i++)g[i]=g[i]<thr?0:255;
-  }else{
-    // Binarización adaptativa proporcional al fondo local (conserva trazos finos/itálicos en zonas con sombra)
-    const factor=opts.soft?0.10:0.135;
-    const expShift=Math.round(exposure*0.25);
-    let s=new Float64Array((w+1)*(h+1));
-    for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=g[y*w+x];s[(y+1)*(w+1)+x+1]=r+s[y*(w+1)+x+1]}}
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      let l=Math.max(0,x-22),r=Math.min(w,x+23),u=Math.max(0,y-22),z=Math.min(h,y+23);
-      let avg=(s[z*(w+1)+r]-s[z*(w+1)+l]-s[u*(w+1)+r]+s[u*(w+1)+l])/((r-l)*(z-u));
-      let localBias=Math.max(9,Math.min(30,Math.round(avg*factor)-expShift));
-      let j=y*w+x;g[j]=g[j]<avg-localBias?0:255;
+  if(isDarkMonitor(g))for(let i=0;i<g.length;i++)g[i]=255-g[i];
+  const origGray=g.slice();
+
+  // Filtro automático: binarización proporcional al fondo local (nítida en papel claro y legible en zonas con sombra)
+  const rad=Math.max(16,Math.round(22*targetMax/1900));
+  const factor=opts.soft?0.145:0.19;
+  const expShift=Math.round(exposure*0.25);
+  let s=new Float64Array((w+1)*(h+1));
+  for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=g[y*w+x];s[(y+1)*(w+1)+x+1]=r+s[y*(w+1)+x+1]}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let l=Math.max(0,x-rad),r=Math.min(w,x+rad+1),u=Math.max(0,y-rad),z=Math.min(h,y+rad+1);
+    let avg=(s[z*(w+1)+r]-s[z*(w+1)+l]-s[u*(w+1)+r]+s[u*(w+1)+l])/((r-l)*(z-u));
+    let localBias=Math.max(14,Math.min(35,Math.round(avg*factor)-expShift));
+    let j=y*w+x;g[j]=g[j]<avg-localBias?0:255;
+  }
+  if(!opts.crop&&!screenPhoto&&w<h){
+    b.canvas.gridMask=g.slice();
+    b.canvas.origGray=origGray;
+  }
+  if(!opts.crop&&screenPhoto){
+    for(let step of [1,w])for(let i=0;i<g.length;i++)if(!g[i]&&(i<step||g[i-step])){
+      let j=i, limit=step===1?Math.floor(i/w)*w+w:g.length;
+      while(j<limit&&g[j]===0)j+=step;
+      if((j-i)/step>49)for(let t=i;t<j;t+=step)g[t]=255;
     }
-    if(!opts.crop&&!screenPhoto&&w<h)b.canvas.gridMask=g.slice();
-    if(!opts.crop&&screenPhoto){
-      for(let step of [1,w])for(let i=0;i<g.length;i++)if(!g[i]&&(i<step||g[i-step])){
+  }else{
+    const mask=new Uint8Array(g.length);
+    for(const step of [1,w]){
+      const cross=step===1?w:1;
+      for(let i=0;i<g.length;i++){
+        if(g[i]||(i>=step&&!g[i-step]))continue;
         let j=i, limit=step===1?Math.floor(i/w)*w+w:g.length;
         while(j<limit&&g[j]===0)j+=step;
-        if((j-i)/step>49)for(let t=i;t<j;t+=step)g[t]=255;
-      }
-    }else if(filterMode==='auto'){
-      // Borrado fino de bordes de grilla (±1px) para no mutilar letras ni dígitos en celdas bajas
-      const mask=new Uint8Array(g.length);
-      for(const step of [1,w]){
-        const cross=step===1?w:1;
-        for(let i=0;i<g.length;i++){
-          if(g[i]||(i>=step&&!g[i-step]))continue;
-          let j=i, limit=step===1?Math.floor(i/w)*w+w:g.length;
-          while(j<limit&&g[j]===0)j+=step;
-          if((j-i)/step<36)continue;
-          let score=0;
-          for(let t=i;t<j;t+=step){
-            const a=t-4*cross, c2=t+4*cross;
-            if(a>=0&&c2<g.length&&g[a]&&g[c2])score++;
-          }
-          if(score<0.58*(j-i)/step)continue;
-          for(let t=i;t<j;t+=step)for(let kk=-1;kk<=1;kk++){
-            const idx=t+kk*cross;
-            if(idx>=0&&idx<mask.length)mask[idx]=1;
-          }
+        if((j-i)/step<22)continue;
+        let score=0;
+        for(let t=i;t<j;t+=step){
+          const a=t-6*cross, c2=t+6*cross;
+          if(a>=0&&c2<g.length&&g[a]&&g[c2])score++;
+        }
+        if(score<0.58*(j-i)/step)continue;
+        for(let t=i;t<j;t+=step)for(let kk=-2;kk<=2;kk++){
+          const idx=t+kk*cross;
+          if(idx>=0&&idx<mask.length)mask[idx]=1;
         }
       }
-      for(let i=0;i<g.length;i++)if(mask[i])g[i]=255;
     }
+    for(let i=0;i<g.length;i++)if(mask[i])g[i]=255;
   }
   for(let i=0;i<g.length;i++)v[i*4]=v[i*4+1]=v[i*4+2]=g[i];
   b.putImageData(p,0,0);return b.canvas;
 }
 
-function dopGrid(g,w,h,canvas){
+function dopGrid(g,origGray,w,h){
   const peaks=[];
   const thick=new Uint8Array(g.length);
   for(let i=w;i<g.length-w;i++)thick[i]=!g[i]||!g[i-w]||!g[i+w];
   for(let slope=-5;slope<=5;slope++){
     const offset=Array.from({length:w},(_,x)=>Math.round((x-w/2)*slope/100));
-    for(let y=Math.floor(h*.35);y<h*.94;y++){
+    for(let y=Math.floor(h*.35);y<h*.94;y+=2){
       let n=0,l=w,r=0,thinHits=0,totHits=0;
-      for(let x=0;x<w;x+=2){
+      for(let x=0;x<w;x+=3){
         const yy=y+offset[x];
         if(yy<5||yy>=h-5)continue;
         if(thick[yy*w+x]){
-          n+=2;totHits++;
+          n+=3;totHits++;
           if(g[(yy-4)*w+x]&&g[(yy+4)*w+x])thinHits++;
           if(x<l)l=x;
           r=x;
@@ -6506,13 +6515,15 @@ function dopGrid(g,w,h,canvas){
     }
   }
   const lines=[];
+  const minGap=Math.max(8,Math.round(10*h/1900));
   for(const a of peaks.sort((a,b)=>(b.n*(0.5+b.thin))-(a.n*(0.5+a.thin)))){
-    if(!lines.some(b=>Math.abs(b.y-a.y)<10))lines.push(a);
+    if(!lines.some(b=>Math.abs(b.y-a.y)<minGap))lines.push(a);
   }
   lines.sort((a,b)=>a.y-b.y);
 
   const tables=[];
   const used=new Set();
+  const tol=Math.max(3.5,4.5*h/1900);
   for(let idxA=0;idxA<lines.length;idxA++){
     if(used.has(idxA))continue;
     const a=lines[idxA];
@@ -6532,7 +6543,7 @@ function dopGrid(g,w,h,canvas){
           const dist=Math.abs(c.y-targetY);
           if(dist<bestD){bestD=dist;hit=c;}
         }
-        if(hit&&bestD<=4.5){
+        if(hit&&bestD<=tol){
           matched.push(hit);realCnt++;
         }else if(ki===2){
           const t3=a.y+3*step;
@@ -6542,7 +6553,7 @@ function dopGrid(g,w,h,canvas){
             const dist=Math.abs(c.y-t3);
             if(dist<d3){d3=dist;hit3=c;}
           }
-          if(hit3&&d3<=5.5){
+          if(hit3&&d3<=tol+1.2){
             matched.push({...matched.at(-1),y:Math.round(targetY),synth:true});
           }else break;
         }else break;
@@ -6562,112 +6573,143 @@ function dopGrid(g,w,h,canvas){
         bestMatch.push({...bestMatch[2],y:bestMatch[2].y+step,synth:true});
       }else continue;
     }
-    // Evita tablas superpuestas en Y
     if(tables.some(t=>!(bestMatch[0].y>t.at(-1).y+4||bestMatch.at(-1).y<t[0].y-4)))continue;
     for(const p of bestMatch){
       if(!p.synth){const j=lines.indexOf(p);if(j!==-1)used.add(j);}
     }
     tables.push(bestMatch);
   }
-  if(!tables.length)return;
+  if(!tables.length)return null;
 
-  // Prioriza las tablas Doppler (mitad inferior o más angostas que biometría), máximo 2 tablas
   let dopTables=tables.filter(t=>t[0].y>h*.48||(Math.max(...t.map(p=>p.r))-Math.min(...t.map(p=>p.l)))<w*.55);
   dopTables=(dopTables.length?dopTables:tables).slice(-2);
 
-  // Construye las tiras: [0,3] para ACM/AUMB (5 líneas) y [0,1,2] para AUD/AUI (4 líneas, incluye NOTCH)
   const stripSpecs=[];
   dopTables.forEach(t=>{
-    const rowIdxs=t.length===5?[0,3]:[0,1,2];
+    const rowIdxs=t.length===5?[0,1,2,3]:[0,1,2];
     rowIdxs.forEach((idx,j)=>{
       if(t[idx]&&t[idx+1])stripSpecs.push({t,idx,j,isNotch:t.length===4&&j===2});
     });
   });
-  if(!stripSpecs.length)return;
+  if(!stripSpecs.length)return null;
 
-  const c=document.createElement('canvas');c.width=1300;c.height=stripSpecs.length*100;
-  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+  const cellW=220, cellH=52, rowH=66, padX=30;
+  const outW=padX+4*cellW+20, outH=stripSpecs.length*rowH;
+  const rawCells=[];
   stripSpecs.forEach(({t,idx,j,isNotch},rowIdx)=>{
     const a=t[idx],b=t[idx+1],left=Math.min(...t.map(p=>p.l)),width=Math.max(...t.map(p=>p.r))-left;
-    const maxColFrac=isNotch?0.94:0.79;
-    for(let x=0;x<width;x++){
-      const u=left+x,top=a.y+(u-w/2)*a.slope/100,bot=b.y+(u-w/2)*a.slope/100;
-      const frac=(x/width*4)%1;
-      if(frac<.02||frac>maxColFrac||(!j&&Math.floor(x/width*4)%2))continue;
-      ctx.drawImage(canvas,u,top+1.5,1,Math.max(2,bot-top-3),30+x*1200/width,rowIdx*100+12,Math.ceil(1200/width),70);
+    const maxColFrac=isNotch?0.94:0.78;
+    for(let col=0;col<4;col++){
+      if(j===0&&col%2===1)continue;
+      const xStartF=(col+0.035)/4, xEndF=(col+maxColFrac)/4;
+      const drawW=Math.max(12,Math.round((maxColFrac-0.035)*cellW));
+      const patch=new Uint8Array(cellH*drawW);
+      const hist=[];
+      for(let ox=0;ox<drawW;ox++){
+        const xf=xStartF+(ox/Math.max(1,drawW-1))*(xEndF-xStartF);
+        const ux=Math.min(w-1,Math.max(0,Math.round(left+xf*width)));
+        const topY=a.y+(ux-w/2)*a.slope/100+2.2;
+        const botY=b.y+(ux-w/2)*a.slope/100-2.2;
+        const spanY=Math.max(2,botY-topY);
+        for(let oy=0;oy<cellH;oy++){
+          const yy=Math.min(h-1,Math.max(0,Math.round(topY+(oy/Math.max(1,cellH-1))*spanY)));
+          const val=origGray[yy*w+ux];
+          patch[oy*drawW+ox]=val;
+          if(oy>=4&&oy<cellH-4&&ox>=4&&ox<drawW-4&&(oy&1)===0&&(ox&1)===0)hist.push(val);
+        }
+      }
+      hist.sort((p,q)=>p-q);
+      const low=hist[Math.min(hist.length-1,Math.floor(hist.length*0.03))]||0;
+      const high=hist[Math.min(hist.length-1,Math.floor(hist.length*0.88))]||255;
+      rawCells.push({rowIdx,col,drawW,patch,low,high});
     }
   });
-  return c;
+  return {outW,outH,cellW,cellH,rowH,padX,rawCells};
 }
-function boost(c,f){
-  const ctx=c.getContext('2d'),p=ctx.getImageData(0,0,c.width,c.height),d=p.data;
-  for(let i=0;i<c.height;i+=100)for(let j=30;j<1230;j+=300){
-    const px=(x,y)=>((i+y)*c.width+j+x)*4;
-    let hist=[];
-    for(let y=16;y<80;y+=2)for(let x=10;x<270;x+=2)hist.push(d[px(x,y)+1]);
-    hist.sort((a,b)=>a-b);
-    const low=hist[Math.min(hist.length-1,Math.floor(hist.length*0.03))];
-    const high=hist[Math.min(hist.length-1,Math.floor(hist.length*0.92))];
-    for(let y=10;y<86;y++)for(let x=0;x<288;x++){
-      let k=px(x,y),v=d[k+1];
-      d[k]=d[k+1]=d[k+2]=y<14||y>82||high-low<28||x<8||(j===630&&x<24)?255:Math.max(0,Math.min(255,Math.round(128+4.2*(v-low-f*(high-low)))));
+
+function renderDopContrast(spec, f){
+  const {outW,outH,cellW,cellH,rowH,padX,rawCells}=spec;
+  const c=document.createElement('canvas');c.width=outW;c.height=outH;
+  const ctx=c.getContext('2d');
+  const imgData=ctx.createImageData(outW,outH);
+  const d=imgData.data;
+  d.fill(255);
+  for(const {rowIdx,col,drawW,patch,low,high} of rawCells){
+    if(high-low<24)continue;
+    const x0=padX+col*cellW, y0=rowIdx*rowH+7;
+    const mid=low+f*(high-low);
+    for(let oy=0;oy<cellH;oy++){
+      const rowOff=(y0+oy)*outW;
+      const pOff=oy*drawW;
+      for(let ox=0;ox<drawW;ox++){
+        const v=patch[pOff+ox];
+        const o=Math.max(0,Math.min(255,Math.round(128+4.2*(v-mid))));
+        const k=(rowOff+x0+ox)*4;
+        d[k]=d[k+1]=d[k+2]=o;
+      }
     }
   }
-  ctx.putImageData(p,0,0);return c;
+  ctx.putImageData(imgData,0,0);
+  return c;
 }
+
 async function readDop(canvas,worker){
-  if(!canvas.gridMask)return '';
-  const orig=new Image();orig.src=canvas.preview;await orig.decode();
-  const c=dopGrid(canvas.gridMask,canvas.width,canvas.height,orig);
-  if(!c||c.height<200||c.height>800)return '';
-  const m=document.createElement('canvas');m.width=910;m.height=Math.round(c.height*.7*4);
-  [.28,.40,.52,.64].forEach((f,i)=>{
-    const a=document.createElement('canvas');a.width=c.width;a.height=c.height;
-    a.getContext('2d').drawImage(c,0,0);
-    m.getContext('2d').drawImage(boost(a,f),0,Math.round(i*c.height*.7),910,Math.round(c.height*.7));
+  if(!canvas.gridMask||!canvas.origGray)return '';
+  const spec=dopGrid(canvas.gridMask,canvas.origGray,canvas.width,canvas.height);
+  if(!spec||spec.outH<120||spec.outH>700)return '';
+  const scale=0.78;
+  const sw=Math.round(spec.outW*scale), sh=Math.round(spec.outH*scale);
+  const m=document.createElement('canvas');m.width=sw;m.height=sh*2;
+  const mctx=m.getContext('2d');
+  [0.40,0.54].forEach((f,i)=>{
+    mctx.drawImage(renderDopContrast(spec,f),0,i*sh,sw,sh);
   });
   const result=await worker.recognize(m,{}, {text:true,blocks:false,hocr:false,tsv:false});
   const lines=result.data.text.toUpperCase()
     .replace(/\b[1LI|]P\b(?=\s*[:=]?\s*\d[.,]\d)/g,'IP')
     .replace(/\bA\.?[UV]\.?[1L]\b/g,'AUI')
     .replace(/\bA\.?[UV]\.?0\b/g,'AUD')
+    .replace(/\bA\.\s*UMB\b/g,'AUMB')
     .split('\n').filter(s=>s.trim());
-  const votes=[[],[]];
-  const notchVotes=[];
+  const votes={ip0:[],ir0:[],sd0:[],ip1:[],notch1:[]};
   lines.forEach((line,i)=>{
-    const type=/\bACM\b.*\bA\.?\s*UMB\b/.test(line)?0:/\bA\.?[UV]\.?D\.?\b.*\bA\.?[UVIL]\.?[IL1]\.?\b/.test(line)?1:-1;
+    const type=/\bACM\b.*\bAUMB\b/.test(line)?0:/\bA\.?[UV]\.?[D0]\.?\b.*\bA\.?[UVIL]\.?[IL1]\.?\b/.test(line)?1:-1;
     if(type===-1)return;
-    for(let k=1;k<=3;k++){
+    for(let k=1;k<=4;k++){
       const row=lines[i+k]||'';
-      if(/\b(?:IP|PI)\b/.test(row)){
-        const nums=row.replaceAll(',','.').match(/\b\d\.\d{1,2}\b/g);
-        if(nums&&nums.length>=2){
+      if(k>1&&(/\bACM\b.*\bAUMB\b/.test(row)||/\bA\.?[UV]\.?[D0]\.?\b.*\bA\.?[UVIL]\.?[IL1]\.?\b/.test(row)))break;
+      const nums=row.replaceAll(',','.').match(/\b\d{1,2}\.\d{1,2}\b/g);
+      if(type===0&&nums&&nums.length>=2){
+        const v1=Number(nums[0]),v2=Number(nums[1]);
+        if(/\b(?:IP|PI)\b/.test(row)&&v1>=0.15&&v1<=5.5&&v2>=0.15&&v2<=5.5)votes.ip0.push(nums[0]+' IP '+nums[1]);
+        else if(/\bIR\b/.test(row)&&v1>=0.15&&v1<=1.2&&v2>=0.15&&v2<=1.2)votes.ir0.push(nums[0]+' IR '+nums[1]);
+        else if(/\bS\s*\/\s*D\b/.test(row)&&v1>=1&&v1<=15&&v2>=1&&v2<=15)votes.sd0.push(nums[0]+' S/D '+nums[1]);
+      }else if(type===1){
+        if(/\b(?:IP|PI)\b/.test(row)&&nums&&nums.length>=2){
           const v1=Number(nums[0]),v2=Number(nums[1]);
-          if(v1>=0.15&&v1<=5.5&&v2>=0.15&&v2<=5.5)votes[type].push(nums[0]+' IP '+nums[1]);
+          if(v1>=0.15&&v1<=5.5&&v2>=0.15&&v2<=5.5)votes.ip1.push(nums[0]+' IP '+nums[1]);
         }
-      }
-      if(type===1&&/\bNOTCH\b/.test(row)){
-        const nm=row.match(/(AUSENTE|PRESENTE).*?(AUSENTE|PRESENTE)/);
-        if(nm)notchVotes.push(nm[1]+' '+nm[2]);
+        if(/\bNO[TI1]CH\b/.test(row)){
+          const nm=row.match(/(AUSENTE|PRESENTE).*?(AUSENTE|PRESENTE)/);
+          if(nm)votes.notch1.push(nm[1]+' '+nm[2]);
+        }
       }
     }
   });
-  const pickVote=(arr)=>{
+  const pick=arr=>{
     if(!arr.length)return '';
     const freq=new Map();
     arr.forEach(x=>freq.set(x,(freq.get(x)||0)+1));
-    const sorted=[...freq.entries()].sort((a,b)=>b[1]-a[1]);
-    if(sorted[0][1]>=2)return sorted[0][0];
-    if(sorted.length===1&&arr.length===1)return sorted[0][0];
-    return '';
+    return [...freq.entries()].sort((a,b)=>b[1]-a[1])[0][0];
   };
   const out=[];
-  const v0=pickVote(votes[0]);
-  if(v0)out.push('ACM AUMB\nIP '+v0);
-  const v1=pickVote(votes[1]);
-  const vn=pickVote(notchVotes);
-  if(v1||vn){
-    out.push('AUD AUI'+(v1?'\nIP '+v1:'')+(vn?'\nNOTCH '+vn:''));
+  const ip0=pick(votes.ip0), ir0=pick(votes.ir0), sd0=pick(votes.sd0);
+  if(ip0||ir0||sd0){
+    out.push('ACM AUMB'+(ir0?'\nIR '+ir0:'')+(sd0?'\nS/D '+sd0:'')+(ip0?'\nIP '+ip0:''));
+  }
+  const ip1=pick(votes.ip1), n1=pick(votes.notch1);
+  if(ip1||n1){
+    out.push('AUD AUI'+(ip1?'\nIP '+ip1:'')+(n1?'\nNOTCH '+n1:''));
   }
   return out.join('\n');
 }
