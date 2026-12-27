@@ -2,7 +2,7 @@
 <html lang="es-AR" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -440,9 +440,124 @@ Check your Browserslist config to be sure that your targets are set up correctly
     /* Respaldo básico si se abre sin conexión y sin caché de Tailwind */
     .hidden { display: none; }
 
+    /* Indicador Offline discreto en barra superior */
+    #hdr-offline-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    html.dark #hdr-offline-pill { background: rgba(245, 158, 11, 0.20); color: #fcd34d; border-color: rgba(245, 158, 11, 0.38); }
+    #hdr-offline-pill[data-offline="true"] { display: inline-flex; }
+    #hdr-offline-pill::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+
+    /* Badge contador de pacientes en el pase sobre pestaña Evolución */
+    .pase-count-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .pase-count-badge[data-has-count="true"] { display: inline-flex; }
+    [data-active="true"] .pase-count-badge { background: #38bdf8; color: #09090b; }
+    .mob-tab-btn .pase-count-badge {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-size: 9px;
+    }
+
+    /* Banner discreto de actualización offline lista (SW) */
+    #sw-update-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      max-width: calc(100vw - 1.5rem);
+    }
+    #sw-update-bar[hidden] { display: none !important; }
+    @media (min-width: 768px) {
+      #sw-update-bar { bottom: 20px; }
+    }
+    #sw-update-reload {
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: #0ea5e9;
+      color: #082f49;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    #sw-update-dismiss {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    /* Clases estáticas para #pase-list (evita re-escaneo JIT de Tailwind en cada guardado) */
+    .pase-empty { font-size: 11px; color: #a1a1aa; font-style: italic; }
+    .pase-card { border-radius: 16px; padding: 12px; }
+    .pase-card > * + * { margin-top: 4px; }
+    .pase-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pase-title { font-size: 12px; font-weight: 800; color: #18181b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.dark .pase-title { color: #ffffff; }
+    .pase-meta { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pase-time { font-size: 10px; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+    .pase-btn { min-height: 36px; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .pase-btn-reopen { color: #4f46e5; }
+    .pase-btn-reopen:hover { background: rgba(99, 102, 241, 0.12); }
+    html.dark .pase-btn-reopen { color: #818cf8; }
+    .pase-btn-copy { color: #0284c7; }
+    .pase-btn-copy:hover { background: rgba(14, 165, 233, 0.12); }
+    html.dark .pase-btn-copy { color: #38bdf8; }
+    .pase-btn-del { width: 36px; height: 36px; border-radius: 12px; color: #a1a1aa; display: inline-flex; align-items: center; justify-content: center; }
+    .pase-btn-del:hover { color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
+    .pase-summary { font-size: 11px; color: #52525b; line-height: 1.375; }
+    html.dark .pase-summary { color: #d4d4d8; }
+    .pase-note { font-size: 11px; font-weight: 600; color: #b45309; }
+    html.dark .pase-note { color: #fcd34d; }
+
     /* Estilo limpio de impresión / PDF */
     @media print {
-      header, nav, main, #mobile-bottom-nav, #modal-biblio, #modal-install, #toast { display: none !important; }
+      header, nav, main, #mobile-bottom-nav, #modal-biblio, #modal-install, #ecoLightbox, #sw-update-bar, #toast { display: none !important; }
       #print-sheet { display: block !important; color: #09090b !important; background: #fff !important; }
       body { background: #fff !important; }
       body::before { display: none !important; }
@@ -479,9 +594,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </svg>
         </div>
         <div class="flex flex-col leading-tight min-w-0">
-          <span class="font-extrabold tracking-tight text-[13px] sm:text-[15px] text-zinc-900 dark:text-white truncate">
-            Bocalandro <span class="text-[#0097a8] dark:text-[#38d2e2]">Fetal</span>
-          </span>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-extrabold tracking-tight text-[13px] sm:text-[15px] text-zinc-900 dark:text-white truncate">
+              Bocalandro <span class="text-[#0097a8] dark:text-[#38d2e2]">Fetal</span>
+            </span>
+            <span id="hdr-offline-pill" data-offline="false" title="Sin conexión · Modo 100% local activo">Offline</span>
+          </div>
           <span class="hidden sm:block text-[10px] font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 truncate">HCB · Medicina Fetal &amp; Obstetricia</span>
         </div>
       </div>
@@ -520,8 +638,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
-          <span class="hidden sm:inline">Copiar</span>
-          <span class="sm:hidden">Copiar</span>
+          <span>Copiar</span>
         </button>
 
         <!-- Instalar App (Android / iOS) -->
@@ -564,12 +681,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <!-- Navegación en píldoras (escritorio / tablet) -->
     <nav class="hidden md:block border-t border-zinc-200/60 dark:border-white/[0.06]">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 py-1.5 flex overflow-x-auto no-scrollbar gap-1.5">
-        <button type="button" data-tab="datacion" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">EG<span class="tab-dot"></span></button>
-        <button type="button" data-tab="biometria" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">PFE / Bio<span class="tab-dot"></span></button>
-        <button type="button" data-tab="doppler" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Doppler &amp; RCIU<span class="tab-dot"></span></button>
-        <button type="button" data-tab="gemelares" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Gemelares<span class="tab-dot"></span></button>
-        <button type="button" data-tab="guardia" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Guardia<span class="tab-dot"></span></button>
-        <button type="button" data-tab="informe" data-has-data="false" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Evolución<span class="tab-dot"></span></button>
+        <button type="button" data-tab="datacion" data-has-data="false" title="Atajo: Alt+1" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">EG<span class="tab-dot"></span></button>
+        <button type="button" data-tab="biometria" data-has-data="false" title="Atajo: Alt+2" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">PFE / Bio<span class="tab-dot"></span></button>
+        <button type="button" data-tab="doppler" data-has-data="false" title="Atajo: Alt+3" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Doppler &amp; RCIU<span class="tab-dot"></span></button>
+        <button type="button" data-tab="gemelares" data-has-data="false" title="Atajo: Alt+4" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Gemelares<span class="tab-dot"></span></button>
+        <button type="button" data-tab="guardia" data-has-data="false" title="Atajo: Alt+5" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Guardia<span class="tab-dot"></span></button>
+        <button type="button" data-tab="informe" data-has-data="false" title="Atajo: Alt+6" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Evolución<span class="tab-dot"></span><span class="pase-count-badge" data-has-count="false" aria-label="Pacientes en el pase">0</span></button>
       </div>
     </nav>
   </header>
@@ -578,7 +695,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <!-- CONTENIDO PRINCIPAL                                                   -->
   <!-- ===================================================================== -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 md:py-7"><style>
-#ecoRead{border-radius:24px;padding:16px;margin-bottom:20px;font-size:13px;transition:border-color 140ms ease,box-shadow 140ms ease}
+#ecoRead{border-radius:20px;padding:10px 14px;margin-bottom:16px;font-size:13px;transition:border-color 140ms ease,box-shadow 140ms ease,padding 140ms ease}
+#ecoRead[data-expanded="true"]{border-radius:24px;padding:14px 16px}
 #ecoRead.eco-drag{border-color:#0284c7!important;box-shadow:0 0 0 4px rgba(14,165,233,.22)}
 #ecoRead [hidden]{display:none!important}
 #ecoRead .eco-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.01em}
@@ -599,41 +717,57 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
 #ecoRead .eco-row[data-state="danger"]{background:rgba(244,63,94,.10);border-left:3px solid #e11d48}
 #ecoRead .eco-row input[type=checkbox]{width:20px;height:20px;accent-color:#0284c7;cursor:pointer}
 #ecoRead .eco-row input:not([type=checkbox]),#ecoRead .eco-row select{width:100%;height:38px;padding:6px 9px;border-radius:10px;font-size:13px;font-weight:700}
+#ecoRead .eco-row-body{min-width:0}
+#ecoRead .eco-row-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ecoRead .eco-row-title{font-size:12px;font-weight:800;color:#18181b}
+html.dark #ecoRead .eco-row-title{color:#ffffff}
+#ecoRead .eco-row-info{display:block;font-size:11px;color:#71717a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+html.dark #ecoRead .eco-row-info{color:#a1a1aa}
 #ecoRead .eco-group-hdr{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#71717a;margin:10px 0 5px;padding-left:2px}
 #ecoCropWrap{position:relative;overflow:auto;max-height:360px;background:#09090b;border-radius:14px;padding:6px;text-align:center;transition:box-shadow 140ms ease}
-#ecoCropWrap.eco-pinned{position:sticky;top:62px;z-index:25;max-height:34vh;box-shadow:0 12px 28px -8px rgba(0,0,0,.55);border:1px solid rgba(56,189,248,.45)}
-#ecoCropWrap.eco-pinned #ecoImg,#ecoCropWrap.eco-pinned #ecoBinImg{max-height:28vh}
+#ecoCropWrap.eco-pinned{position:sticky;top:calc(var(--hdr-h, 64px) + 6px);z-index:25;max-height:32vh;box-shadow:0 12px 28px -8px rgba(0,0,0,.55);border:1px solid rgba(56,189,248,.45)}
+#ecoCropWrap.eco-pinned #ecoImg,#ecoCropWrap.eco-pinned #ecoBinImg{max-height:26vh}
 #ecoImg,#ecoBinImg{max-height:320px;margin:0 auto;cursor:zoom-in;border-radius:10px}
 #ecoImg.big,#ecoBinImg.big{max-height:none;max-width:none;cursor:zoom-out}
 #ecoCropCanvas{display:block;margin:0 auto;max-width:100%;border-radius:10px;touch-action:none;cursor:crosshair}
+#ecoRead .eco-sticky-bar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:22;margin:8px -6px -4px;padding:10px 10px;border-radius:16px;background:rgba(255,255,255,.94);border:1px solid rgba(212,212,216,.8);box-shadow:0 -4px 20px -8px rgba(15,23,42,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html.dark #ecoRead .eco-sticky-bar{background:rgba(24,24,27,.94);border-color:rgba(255,255,255,.12);box-shadow:0 -8px 24px -8px rgba(0,0,0,.72)}
+@media (min-width:768px){#ecoRead .eco-sticky-bar{bottom:10px}}
+#ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.18);color:#b45309;border-color:rgba(245,158,11,.45)}
+html.dark #ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.24);color:#fcd34d;border-color:rgba(245,158,11,.5)}
+#ecoLightbox{position:fixed;inset:0;z-index:70;background:rgba(9,9,11,.94);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#ecoLightbox[hidden]{display:none!important}
+.eco-lb-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;flex-shrink:0}
+.eco-lb-btn{height:36px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#f4f4f5;border:1px solid rgba(255,255,255,.16);font-size:12px;font-weight:700}
+.eco-lb-stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch;border-radius:14px}
+.eco-lb-stage.zoomed{display:block;text-align:center}
+#ecoLbImg{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;cursor:zoom-in}
+.eco-lb-stage.zoomed #ecoLbImg{max-width:none;max-height:none;width:190%;cursor:zoom-out}
 @media (max-width:640px){#ecoRead .eco-row{grid-template-columns:22px minmax(0,1fr) 108px;gap:8px;padding:9px}}
 @media print{#ecoRead{display:none!important}}
 </style>
-<section id="ecoRead" class="glass-card border border-sky-500/30">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div class="min-w-0">
-      <div class="flex items-center gap-2 flex-wrap">
-        <strong class="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-white">Lector de informe ecográfico</strong>
-        <span class="eco-pill eco-pill-hc">100% local · ES/EN</span>
-      </div>
-      <p class="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-        1) Subí o arrastrá foto, pegá captura (<kbd class="px-1 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 font-mono text-[10px]">Ctrl+V</kbd>) o pegá texto · 2) Revisá y corregí · 3) Confirmá a HC.
-      </p>
+<section id="ecoRead" data-expanded="false" class="glass-card border border-sky-500/30">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <strong class="text-xs sm:text-sm font-extrabold text-zinc-950 dark:text-white truncate">Lector eco</strong>
+      <span class="eco-pill eco-pill-hc">Local · ES/EN</span>
+      <span class="hidden lg:inline text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Arrastrá foto o pegá con <kbd class="px-1 py-0.5 rounded bg-zinc-200/80 dark:bg-white/10 font-mono text-[10px]">Ctrl+V</kbd></span>
     </div>
-    <div class="flex flex-wrap items-center gap-1.5">
-      <div class="inline-flex rounded-xl glass-seg p-0.5 text-[11px]">
-        <button type="button" id="ecoModePhoto" data-active="true" class="seg-item min-h-[34px] px-2.5 py-1 rounded-lg font-bold">Foto OCR</button>
-        <button type="button" id="ecoModeText" data-active="false" class="seg-item min-h-[34px] px-2.5 py-1 rounded-lg font-bold">Pegar texto</button>
-      </div>
-      <button type="button" id="ecoCamPick" class="h-10 px-3.5 rounded-xl bg-zinc-900 dark:bg-white hover:opacity-90 text-white dark:text-zinc-950 text-xs font-bold shadow-sm" title="Sacar foto directa con la cámara trasera">📷 Cámara</button>
-      <button type="button" id="ecoPick" class="h-10 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm">＋ Subir foto</button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="ecoCamPick" class="h-9 px-3 rounded-xl bg-zinc-900 dark:bg-white hover:opacity-90 text-white dark:text-zinc-950 text-xs font-bold shadow-sm" title="Sacar foto directa con la cámara trasera">📷 Cámara</button>
+      <button type="button" id="ecoPick" class="h-9 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm" title="Subir imagen desde galería o archivos">＋ Foto</button>
+      <button type="button" id="ecoModeText" data-active="false" class="guide-btn h-9 px-2.5 rounded-xl text-xs font-bold" title="Pegar texto de un informe digital">Texto</button>
+      <button type="button" id="ecoModePhoto" data-active="true" hidden class="seg-item">Foto OCR</button>
     </div>
   </div>
   <input type="file" id="ecoFile" hidden accept="image/*">
   <input type="file" id="ecoCamera" hidden accept="image/*" capture="environment">
 
-  <div id="ecoPastePanel" hidden class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-white/[0.08] space-y-2">
-    <label for="ecoPasteInput" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Pegá el texto de un informe digital (se procesa al instante sin OCR)</label>
+  <div id="ecoPastePanel" hidden class="mt-2.5 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.08] space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <label for="ecoPasteInput" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Pegá el texto de un informe digital (al instante, sin OCR)</label>
+      <button type="button" id="ecoPasteClose" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white px-2 py-1 rounded-lg">Cerrar</button>
+    </div>
     <textarea id="ecoPasteInput" rows="4" class="w-full rounded-xl glass-input p-3 text-xs font-mono" placeholder="Pegá acá el informe (ej. FECHA: 10/08/2026, DBP 76 mm, CC 275 mm, CA 260 mm, LF 56 mm, PFE 1530 g, IP AU 0,98, IP AUD 0,64, IP AUI 0,74...)"></textarea>
     <div class="flex items-center justify-end">
       <button type="button" id="ecoParseTextBtn" class="h-9 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">Analizar texto</button>
@@ -644,11 +778,7 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
     <div id="ecoImgTools" hidden class="space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" id="ecoRotL" class="h-9 px-2.5 rounded-xl glass-inset text-xs font-bold" title="Girar 90° a la izquierda">↶ 90°</button>
-          <button type="button" id="ecoRotR" class="h-9 px-2.5 rounded-xl glass-inset text-xs font-bold" title="Girar 90° a la derecha">↷ 90°</button>
-          <button type="button" id="ecoRot180" class="h-9 px-2.5 rounded-xl glass-inset text-xs font-bold" title="Girar 180°">180°</button>
-          <button type="button" id="ecoCropToggle" data-active="false" class="guide-btn h-9 px-2.5 rounded-xl text-xs font-bold" title="Arrastrá un recuadro sobre la tabla para leer solo esa zona">✂ Recortar</button>
-          <button type="button" id="ecoCropClear" hidden class="h-9 px-2.5 rounded-xl glass-inset text-xs font-bold text-rose-600">Quitar recorte</button>
+          <button type="button" id="ecoAdjustToggle" data-active="false" class="guide-btn h-9 px-2.5 rounded-xl text-xs font-bold" title="Rotar, recortar, zonas y contraste">⚙ Ajustar foto</button>
           <button type="button" id="ecoPinImg" data-active="false" class="guide-btn h-9 px-2.5 rounded-xl text-xs font-bold" title="Fija la foto arriba mientras revisás la lista">📌 Fijar</button>
           <button type="button" id="ecoAddPhoto" class="h-9 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" title="Escaneá otra hoja o pantalla y sumá los datos a esta misma revisión">＋ Sumar foto</button>
         </div>
@@ -657,26 +787,35 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
         </div>
       </div>
 
-      <!-- Presets rápidos de zona + ajuste fino de exposición/contraste -->
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl glass-inset px-3 py-2">
+      <!-- Cajón secundario plegable: rotación, recorte, presets de zona y contraste -->
+      <div id="ecoAdjustDrawer" hidden class="rounded-2xl glass-inset p-2.5 space-y-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mr-0.5">Zona:</span>
-          <button type="button" data-crop-preset="full" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Todo</button>
-          <button type="button" data-crop-preset="head" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Encab.</button>
-          <button type="button" data-crop-preset="bio" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Biometría</button>
-          <button type="button" data-crop-preset="dop" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Doppler</button>
+          <button type="button" id="ecoRotL" class="h-8 px-2.5 rounded-xl glass-card text-xs font-bold" title="Girar 90° a la izquierda">↶ 90°</button>
+          <button type="button" id="ecoRotR" class="h-8 px-2.5 rounded-xl glass-card text-xs font-bold" title="Girar 90° a la derecha">↷ 90°</button>
+          <button type="button" id="ecoRot180" class="h-8 px-2.5 rounded-xl glass-card text-xs font-bold" title="Girar 180°">180°</button>
+          <button type="button" id="ecoCropToggle" data-active="false" class="guide-btn h-8 px-2.5 rounded-xl text-xs font-bold" title="Arrastrá un recuadro sobre la tabla para leer solo esa zona">✂ Recortar</button>
+          <button type="button" id="ecoCropClear" hidden class="h-8 px-2.5 rounded-xl glass-card text-xs font-bold text-rose-600">Quitar recorte</button>
         </div>
-        <label class="flex items-center gap-2 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
-          <span>Contraste</span>
-          <input id="ecoExposure" type="range" min="-35" max="35" step="5" value="0" class="w-24 sm:w-28 accent-sky-600" />
-          <span id="ecoExposureVal" class="tabular font-bold w-7 text-right">0</span>
-        </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200/60 dark:border-white/[0.06]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mr-0.5">Zona:</span>
+            <button type="button" data-crop-preset="full" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Todo</button>
+            <button type="button" data-crop-preset="head" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Encab.</button>
+            <button type="button" data-crop-preset="bio" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Biometría</button>
+            <button type="button" data-crop-preset="dop" class="eco-preset-btn h-7 px-2.5 rounded-lg glass-card text-[11px] font-bold text-zinc-700 dark:text-zinc-200">Doppler</button>
+          </div>
+          <label class="flex items-center gap-2 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
+            <span>Contraste</span>
+            <input id="ecoExposure" type="range" min="-35" max="35" step="5" value="0" class="w-24 sm:w-28 accent-sky-600" />
+            <span id="ecoExposureVal" class="tabular font-bold w-7 text-right">0</span>
+          </label>
+        </div>
       </div>
     </div>
 
     <div id="ecoCropWrap" hidden>
-      <img id="ecoImg" alt="Foto del estudio. Tocá para ampliar." />
-      <img id="ecoBinImg" hidden alt="Vista binarizada que lee el OCR. Tocá para ampliar." />
+      <img id="ecoImg" alt="Foto del estudio. Tocá para ampliar en pantalla completa." />
+      <img id="ecoBinImg" hidden alt="Vista binarizada que lee el OCR. Tocá para ampliar en pantalla completa." />
       <canvas id="ecoCropCanvas" hidden></canvas>
       <p id="ecoCropHint" hidden class="text-[11px] text-sky-300 font-semibold mt-1">Arrastrá sobre la tabla o elegí una zona y tocá «Releer».</p>
     </div>
@@ -711,7 +850,8 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
         <span class="eco-pill eco-pill-bad">Fuera de rango</span>
         <span class="eco-pill eco-pill-diff">Actual → Nuevo</span>
       </div>
-      <div id="ecoBulkWrap" hidden class="flex items-center gap-1.5">
+      <div id="ecoBulkWrap" hidden class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="ecoFilterReview" hidden data-active="false" class="h-8 px-2.5 rounded-lg glass-inset text-[11px] font-bold text-amber-700 dark:text-amber-300">Solo a revisar (0)</button>
         <button type="button" id="ecoCheckValid" class="h-8 px-2.5 rounded-lg glass-inset text-[11px] font-bold text-sky-700 dark:text-sky-300">Marcar válidos</button>
         <button type="button" id="ecoUncheckAll" class="h-8 px-2.5 rounded-lg glass-inset text-[11px] font-bold text-zinc-600 dark:text-zinc-300">Desmarcar</button>
       </div>
@@ -726,7 +866,7 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
       Solo los ítems tildados pasan a la ficha o a la evolución HC. La EG, fecha y FPP del informe no modifican la datación de la ficha. Verificá siempre contra la foto original.
     </p>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+    <div class="eco-sticky-bar flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" id="ecoCancel" class="h-10 px-3.5 rounded-xl bg-zinc-200/80 dark:bg-white/10 text-zinc-700 dark:text-zinc-200 text-xs font-bold">Descartar</button>
         <button type="button" id="ecoToggleBin" hidden class="h-10 px-3 rounded-xl glass-inset text-xs font-semibold text-zinc-600 dark:text-zinc-300">Ver filtro B/N</button>
@@ -1635,7 +1775,7 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span class="text-[10px] font-bold leading-none">Guardia</span>
       </button>
-      <button type="button" data-tab="informe" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0"><span class="tab-dot absolute top-1.5 right-2"></span>
+      <button type="button" data-tab="informe" data-has-data="false" class="mob-tab-btn relative min-h-[50px] flex flex-col items-center justify-center py-2 gap-1 rounded-xl min-w-0"><span class="tab-dot absolute top-1.5 right-2"></span><span class="pase-count-badge" data-has-count="false" aria-label="Pacientes en el pase">0</span>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span class="text-[10px] font-bold leading-none">Evol.</span>
       </button>
@@ -1736,6 +1876,27 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
   </div>
 
   <!-- TOAST DISCRETO EN VIDRIO -->
+    <!-- Visor a pantalla completa para foto de ecografía -->
+  <div id="ecoLightbox" hidden role="dialog" aria-modal="true" aria-label="Vista ampliada del informe">
+    <div class="eco-lb-bar">
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="ecoLbZoom" class="eco-lb-btn">🔍 Zoom 2×</button>
+        <button type="button" id="ecoLbSwap" hidden class="eco-lb-btn">Ver B/N</button>
+      </div>
+      <button type="button" id="ecoLbClose" class="eco-lb-btn" aria-label="Cerrar visor">✕ Cerrar</button>
+    </div>
+    <div id="ecoLbStage" class="eco-lb-stage">
+      <img id="ecoLbImg" alt="Informe ampliado" />
+    </div>
+  </div>
+
+  <!-- Aviso discreto de nueva versión offline lista -->
+  <div id="sw-update-bar" hidden role="status" aria-live="polite">
+    <span>Actualización lista</span>
+    <button type="button" id="sw-update-reload">Recargar</button>
+    <button type="button" id="sw-update-dismiss" aria-label="Cerrar aviso">✕</button>
+  </div>
+
   <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] text-center px-4 py-2.5 rounded-2xl bg-zinc-900/90 dark:bg-white/95 backdrop-blur-xl text-white dark:text-zinc-950 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
 
   <!-- ===================================================================== -->
@@ -1901,33 +2062,111 @@ html.dark #ecoRead .eco-row{background:rgba(255,255,255,.045);border-color:rgba(
         if (btnNat) btnNat.classList.remove('hidden');
       });
 
-      // Registro automático de Service Worker para caché offline (cuando está alojada en HTTPS / GitHub Pages)
+      // Indicador discreto Offline en barra superior
+      const syncHeaderOnline = () => {
+        const pill = document.getElementById('hdr-offline-pill');
+        if (pill) setAttr(pill, 'data-offline', navigator.onLine === false ? 'true' : 'false');
+      };
+      syncHeaderOnline();
+      window.addEventListener('online', () => { syncHeaderOnline(); showToast('Conexión restablecida'); });
+      window.addEventListener('offline', () => { syncHeaderOnline(); showToast('Sin señal · Modo 100% local activo'); });
+
+      // Medir altura real del header para fijar fotos OCR sin solapamiento en móvil
+      const hdrEl = document.querySelector('header');
+      const syncHeaderHeight = () => {
+        if (!hdrEl) return;
+        const h = Math.ceil(hdrEl.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty('--hdr-h', h + 'px');
+      };
+      syncHeaderHeight();
+      window.addEventListener('resize', syncHeaderHeight, { passive: true });
+      if (typeof ResizeObserver === 'function' && hdrEl) {
+        try { new ResizeObserver(syncHeaderHeight).observe(hdrEl); } catch (e) {}
+      }
+
+      // Registro automático de Service Worker para caché offline con aviso seguro de actualización
       if ('serviceWorker' in navigator && window.location && /^https?:$/i.test(window.location.protocol)) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        let pendingWorker = null;
+        let swReloading = false;
+        const swBar = document.getElementById('sw-update-bar');
+        const swReloadBtn = document.getElementById('sw-update-reload');
+        const swDismissBtn = document.getElementById('sw-update-dismiss');
+        const showSwUpdate = (w) => {
+          pendingWorker = w;
+          if (swBar) swBar.hidden = false;
+        };
+        if (swReloadBtn) {
+          swReloadBtn.addEventListener('click', () => {
+            if (pendingWorker) {
+              try { pendingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { window.location.reload(); }
+            } else {
+              window.location.reload();
+            }
+          });
+        }
+        if (swDismissBtn && swBar) {
+          swDismissBtn.addEventListener('click', () => { swBar.hidden = true; });
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (swReloading) return;
+          swReloading = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          if (reg.waiting && navigator.serviceWorker.controller) showSwUpdate(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) showSwUpdate(nw);
+            });
+          });
+        }).catch(() => {});
       }
     }
 
     window.downloadOfflineSW = function() {
       const swCode = [
-        "const CACHE_NAME = 'bocalandro-fetal-v23';",
-        "const CORE_URLS = ['./', './index.html'];",
-        "self.addEventListener('install', event => {",
-        "  self.skipWaiting();",
-        "  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_URLS).catch(() => {})));",
+        "// Bocalandro Fetal · Service Worker offline para GitHub Pages (100% local)",
+        "const CACHE_NAME = 'bocalandro-fetal-v24';",
+        "const PRECACHE_URLS = ['./', './index.html'];",
+        "",
+        "self.addEventListener('install', (event) => {",
+        "  event.waitUntil(",
+        "    caches.open(CACHE_NAME)",
+        "      .then((cache) => cache.addAll(PRECACHE_URLS))",
+        "      .catch(() => {})",
+        "      .then(() => { if (!self.registration || !self.registration.active) return self.skipWaiting(); })",
+        "  );",
         "});",
-        "self.addEventListener('activate', event => {",
-        "  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));",
+        "",
+        "self.addEventListener('message', (event) => {",
+        "  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();",
         "});",
-        "self.addEventListener('fetch', event => {",
-        "  if (event.request.method !== 'GET') return;",
+        "",
+        "self.addEventListener('activate', (event) => {",
+        "  event.waitUntil(",
+        "    caches.keys()",
+        "      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))",
+        "      .then(() => self.clients.claim())",
+        "  );",
+        "});",
+        "",
+        "self.addEventListener('fetch', (event) => {",
+        "  const req = event.request;",
+        "  if (req.method !== 'GET') return;",
+        "  const url = new URL(req.url);",
+        "  if (url.origin !== self.location.origin) return;",
         "  event.respondWith(",
-        "    fetch(event.request).then(res => {",
-        "      if (res && (res.status === 200 || res.type === 'opaque')) {",
-        "        const clone = res.clone();",
-        "        caches.open(CACHE_NAME).then(c => c.put(event.request, clone)).catch(() => {});",
-        "      }",
-        "      return res;",
-        "    }).catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))",
+        "    fetch(req)",
+        "      .then((res) => {",
+        "        if (res && res.ok) {",
+        "          const copy = res.clone();",
+        "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});",
+        "        }",
+        "        return res;",
+        "      })",
+        "      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))",
         "  );",
         "});"
       ].join('\n');
@@ -3998,26 +4237,36 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal') {
         .replace(/"/g, '&quot;');
     }
 
+    function syncPaseBadge() {
+      const n = state.paseItems.length;
+      const lbl = n > 99 ? '99+' : String(n);
+      document.querySelectorAll('.pase-count-badge').forEach(b => {
+        b.textContent = lbl;
+        setAttr(b, 'data-has-count', n > 0 ? 'true' : 'false');
+      });
+    }
+
     function renderPaseList() {
+      syncPaseBadge();
       const wrap = document.getElementById('pase-list');
       if (!wrap) return;
       if (state.paseItems.length === 0) {
-        wrap.innerHTML = '<p class="text-[11px] text-zinc-400 italic">Todavía no hay pacientes guardados en este dispositivo.</p>';
+        wrap.innerHTML = '<p class="pase-empty">Todavía no hay pacientes guardados en este dispositivo.</p>';
         return;
       }
       wrap.innerHTML = state.paseItems.map((item, idx) => (
-        '<div class="glass-inset rounded-2xl p-3 space-y-1">' +
-          '<div class="flex items-center justify-between gap-2">' +
-            '<span class="text-xs font-extrabold text-zinc-900 dark:text-white truncate">' + escapeHTML(item.id) + '</span>' +
-            '<div class="flex items-center gap-1 shrink-0">' +
-              '<span class="text-[10px] text-zinc-400 tabular">' + escapeHTML(item.time) + '</span>' +
-              (item.draft ? '<button type="button" onclick="loadPaseItem(' + idx + ')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10" title="Reabrir ficha completa en la calculadora">Reabrir</button>' : '') +
-              '<button type="button" onclick="copyPaseItem(' + idx + ')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10">Copiar</button>' +
-              '<button type="button" onclick="deletePaseItem(' + idx + ')" class="w-9 h-9 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center" title="Quitar">✕</button>' +
+        '<div class="glass-inset pase-card">' +
+          '<div class="pase-head">' +
+            '<span class="pase-title">' + escapeHTML(item.id) + '</span>' +
+            '<div class="pase-meta">' +
+              '<span class="pase-time">' + escapeHTML(item.time) + '</span>' +
+              (item.draft ? '<button type="button" onclick="loadPaseItem(' + idx + ')" class="pase-btn pase-btn-reopen" title="Reabrir ficha completa en la calculadora">Reabrir</button>' : '') +
+              '<button type="button" onclick="copyPaseItem(' + idx + ')" class="pase-btn pase-btn-copy">Copiar</button>' +
+              '<button type="button" onclick="deletePaseItem(' + idx + ')" class="pase-btn-del" title="Quitar">✕</button>' +
             '</div>' +
           '</div>' +
-          (item.summary ? '<p class="text-[11px] text-zinc-600 dark:text-zinc-300 leading-snug">' + escapeHTML(item.summary) + '</p>' : '') +
-          (item.note ? '<p class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Pendiente: ' + escapeHTML(item.note) + '</p>' : '') +
+          (item.summary ? '<p class="pase-summary">' + escapeHTML(item.summary) + '</p>' : '') +
+          (item.note ? '<p class="pase-note">Pendiente: ' + escapeHTML(item.note) + '</p>' : '') +
         '</div>'
       )).join('');
     }
@@ -4891,10 +5140,21 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal') {
           if (e.target.id === id) e.target.classList.add('hidden');
         });
       });
+      const TAB_SHORTCUTS = ['datacion', 'biometria', 'doppler', 'gemelares', 'guardia', 'informe'];
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
           closeBiblio();
           closeInstallModal();
+          const lb = document.getElementById('ecoLightbox');
+          if (lb && !lb.hidden) lb.hidden = true;
+          return;
+        }
+        if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key >= '1' && e.key <= '6') {
+          const tab = TAB_SHORTCUTS[Number(e.key) - 1];
+          if (tab) {
+            e.preventDefault();
+            switchTab(tab);
+          }
         }
       });
     }
@@ -4950,8 +5210,10 @@ const ecoRead=el('ecoRead'), cropWrap=el('ecoCropWrap'), cropCanvas=el('ecoCropC
 const progWrap=el('ecoProgressWrap'), progBar=el('ecoProgressBar'), progPct=el('ecoProgressPct'), progLbl=el('ecoProgressLabel');
 const rawPre=el('ecoRawPreview'), toggleRawBtn=el('ecoToggleRaw'), toggleBinBtn=el('ecoToggleBin'), diffBanner=el('ecoDiffBanner'), cohBanner=el('ecoCoherenceBanner'), bulkWrap=el('ecoBulkWrap');
 const twinBar=el('ecoTwinBar'), twinMsg=el('ecoTwinMsg'), savePrevBtn=el('ecoSavePrev'), expSlider=el('ecoExposure'), expVal=el('ecoExposureVal');
+const adjustDrawer=el('ecoAdjustDrawer'), adjustToggle=el('ecoAdjustToggle'), filterReviewBtn=el('ecoFilterReview');
+const lb=el('ecoLightbox'), lbStage=el('ecoLbStage'), lbImg=el('ecoLbImg'), lbZoom=el('ecoLbZoom'), lbSwap=el('ecoLbSwap'), lbClose=el('ecoLbClose');
 let source=null, currentPhoto=null, currentTurn=null, baseRotatedImg=null, lastBinCanvas=null, showBin=false, cropMode=false, cropRect=null, pinnedImg=false, appendPending=false, photoCount=0, version=0, entries=[], lastRawText='', lastSourceKind='photo';
-let targetFetus='single', detectedTwin=false;
+let targetFetus='single', detectedTwin=false, onlyReviewFilter=false;
 const weight='input-efw-manual';
 
 // Opt #1: Caché local de modelos Base64 + Pool reutilizable de Worker Tesseract (TTL 90s)
@@ -5579,15 +5841,92 @@ document.querySelectorAll('.eco-preset-btn').forEach(b=>{
   });
 });
 
+function syncEcoExpanded(){
+  const exp=!el('ecoReview').hidden||!el('ecoPastePanel').hidden;
+  ecoRead.setAttribute('data-expanded', exp?'true':'false');
+}
+function setAdjustOpen(on){
+  if(!adjustDrawer||!adjustToggle)return;
+  adjustDrawer.hidden=!on;
+  adjustToggle.setAttribute('data-active', on?'true':'false');
+}
+if(adjustToggle)adjustToggle.onclick=()=>setAdjustOpen(adjustDrawer.hidden);
+
+function openLightbox(){
+  if(!lb||!lbImg)return;
+  const src=showBin?(binImg.getAttribute('src')||img.getAttribute('src')):img.getAttribute('src');
+  if(!src)return;
+  lbImg.src=src;
+  lbStage.classList.remove('zoomed');
+  if(lbZoom)lbZoom.textContent='🔍 Zoom 2×';
+  if(lbSwap){
+    lbSwap.hidden=!lastBinCanvas;
+    lbSwap.textContent=showBin?'Ver normal':'Ver B/N';
+  }
+  lb.hidden=false;
+}
+function closeLightbox(){ if(lb)lb.hidden=true; }
+if(lbClose)lbClose.onclick=closeLightbox;
+if(lbStage)lbStage.addEventListener('click', e=>{if(e.target===lbStage)closeLightbox();});
+if(lbImg)lbImg.onclick=()=>{
+  const z=lbStage.classList.toggle('zoomed');
+  if(lbZoom)lbZoom.textContent=z?'🔍 Ajustar':'🔍 Zoom 2×';
+};
+if(lbZoom)lbZoom.onclick=()=>{
+  const z=lbStage.classList.toggle('zoomed');
+  lbZoom.textContent=z?'🔍 Ajustar':'🔍 Zoom 2×';
+};
+if(lbSwap)lbSwap.onclick=()=>{
+  if(!lastBinCanvas)return;
+  showBin=!showBin;
+  if(showBin&&!binImg.getAttribute('src'))binImg.src=lastBinCanvas.toDataURL('image/png');
+  toggleBinBtn.textContent=showBin?'Ver foto normal':'Ver filtro B/N';
+  syncImgView();
+  lbImg.src=showBin?binImg.src:img.src;
+  lbSwap.textContent=showBin?'Ver normal':'Ver B/N';
+};
+
+function applyReviewFilter(){
+  const rowEls=[...rows.querySelectorAll('.eco-row')];
+  let revCount=0;
+  for(const r of rowEls){
+    const st=r.getAttribute('data-state');
+    const isRev=st==='review'||st==='warn'||st==='danger';
+    if(isRev)revCount++;
+    r.hidden=onlyReviewFilter&&!isRev;
+  }
+  if(onlyReviewFilter&&revCount===0){
+    onlyReviewFilter=false;
+    for(const r of rowEls)r.hidden=false;
+  }
+  if(filterReviewBtn){
+    filterReviewBtn.hidden=revCount===0;
+    filterReviewBtn.setAttribute('data-active', onlyReviewFilter?'true':'false');
+    filterReviewBtn.textContent=onlyReviewFilter?('Ver todos ('+rowEls.length+')'):('Solo a revisar ('+revCount+')');
+  }
+  const children=[...rows.children];
+  for(let i=0;i<children.length;i++){
+    if(!children[i].classList.contains('eco-group-hdr'))continue;
+    let anyVis=false;
+    for(let j=i+1;j<children.length&&!children[j].classList.contains('eco-group-hdr');j++){
+      if(!children[j].hidden){anyVis=true;break;}
+    }
+    children[i].hidden=!anyVis;
+  }
+}
+if(filterReviewBtn)filterReviewBtn.onclick=()=>{onlyReviewFilter=!onlyReviewFilter;applyReviewFilter();};
+
 function setEcoMode(mode){
   const isText=mode==='text';
   el('ecoModePhoto').setAttribute('data-active',isText?'false':'true');
   el('ecoModeText').setAttribute('data-active',isText?'true':'false');
   el('ecoPastePanel').hidden=!isText;
+  syncEcoExpanded();
   if(isText)el('ecoPasteInput').focus();
 }
 el('ecoModePhoto').onclick=()=>setEcoMode('photo');
-el('ecoModeText').onclick=()=>setEcoMode('text');
+el('ecoModeText').onclick=()=>setEcoMode(el('ecoPastePanel').hidden?'text':'photo');
+if(el('ecoPasteClose'))el('ecoPasteClose').onclick=()=>setEcoMode('photo');
 function runTextParse(){
   const raw=el('ecoPasteInput').value.trim();
   if(!raw){showToast('Pegá el texto del informe primero');return}
@@ -5595,6 +5934,7 @@ function runTextParse(){
   lastSourceKind='text';
   lastRawText=raw;
   el('ecoReview').hidden=false;
+  syncEcoExpanded();
   const vals=report(raw, true);
   render(vals);
   if(raw){toggleRawBtn.hidden=false;rawPre.textContent=raw;}
@@ -5698,7 +6038,10 @@ el('ecoAddPhoto').onclick=()=>{
 };
 el('ecoCropToggle').onclick=()=>{
   cropMode=!cropMode;
-  if(cropMode&&pinnedImg)setPinnedImg(false);
+  if(cropMode){
+    setAdjustOpen(true);
+    if(pinnedImg)setPinnedImg(false);
+  }
   el('ecoCropToggle').setAttribute('data-active',cropMode?'true':'false');
   syncImgView();
 };
@@ -5709,7 +6052,7 @@ el('ecoRot180').onclick=()=>{if(!currentPhoto)return;currentTurn=((currentTurn||
 el('ecoRescan').onclick=()=>{if(!currentPhoto)return;cropMode=false;el('ecoCropToggle').setAttribute('data-active','false');scan(currentPhoto,currentTurn);};
 toggleRawBtn.onclick=()=>{rawPre.hidden=!rawPre.hidden;toggleRawBtn.textContent=rawPre.hidden?'Ver texto leído':'Ocultar texto leído';};
 toggleBinBtn.onclick=()=>{showBin=!showBin;if(showBin&&lastBinCanvas&&!binImg.getAttribute('src'))binImg.src=lastBinCanvas.toDataURL('image/png');cropMode=false;el('ecoCropToggle').setAttribute('data-active','false');toggleBinBtn.textContent=showBin?'Ver foto normal':'Ver filtro B/N';syncImgView();};
-binImg.onclick=()=>binImg.classList.toggle('big');
+binImg.onclick=openLightbox;
 
 function isCriticalAlertRow(x, val){
   return (x.id==='lcf'&&val==='-')||(x.id==='placenta'&&val==='PREVIA')||(x.id==='dop-au-flow'&&val!=='presente')||(x.id==='dop-dv-flow'&&val!=='presente')||(x.id==='extra-redist'&&val==='PRESENTE');
@@ -5956,10 +6299,14 @@ function clear(keepPhoto=false){
   targetFetus=(state.activeTab==='gemelares')?'A':'single';
   if(twinBar)twinBar.hidden=true;
   if(savePrevBtn)savePrevBtn.hidden=true;
+  onlyReviewFilter=false;
+  if(filterReviewBtn){filterReviewBtn.hidden=true;filterReviewBtn.setAttribute('data-active','false');}
+  if(!keepPhoto){setAdjustOpen(false);closeLightbox();}
   setProgress(null);
   rows.replaceChildren();entries=[];apply.disabled=true;apply.textContent='Confirmar y ver evolución HC (0)';
   bulkWrap.hidden=true;diffBanner.hidden=true;cohBanner.hidden=true;rawPre.hidden=true;toggleRawBtn.hidden=true;toggleRawBtn.textContent='Ver texto leído';lastRawText='';
   el('ecoReview').hidden=true;
+  syncEcoExpanded();
 }
 
 function selected(){return entries.filter(x=>x.check.checked)}
@@ -6038,6 +6385,9 @@ function render(values){
     grouped.get(g).push(x);
   }
 
+  if(lastSourceKind==='photo'&&!detected)setAdjustOpen(true);
+  onlyReviewFilter=false;
+
   for(const [gName, items] of grouped){
     if(!items.length)continue;
     const hdr=document.createElement('div');hdr.className='eco-group-hdr';hdr.textContent=gName;rows.append(hdr);
@@ -6045,9 +6395,9 @@ function render(values){
       const meta=FIELD_META[x.id]||{};
       const row=document.createElement('label');row.className='eco-row';
       const check=x.check=document.createElement('input');check.type='checkbox';
-      const body=document.createElement('div');body.className='min-w-0';
-      const top=document.createElement('div');top.className='flex items-center gap-1.5 flex-wrap';
-      const title=document.createElement('span');title.className='text-xs font-extrabold text-zinc-900 dark:text-white';
+      const body=document.createElement('div');body.className='eco-row-body';
+      const top=document.createElement('div');top.className='eco-row-top';
+      const title=document.createElement('span');title.className='eco-row-title';
       const displayTitle=x.mode?(x.mode==='ila'?'Líquido amniótico (ILA)':'Líquido amniótico (BVM)'):(meta.title||x.label);
       title.textContent=displayTitle+(x.unit?' ('+x.unit+')':'');
       const destPill=document.createElement('span');
@@ -6065,7 +6415,7 @@ function render(values){
       }
       const rangeBadge=document.createElement('span');rangeBadge.hidden=true;top.append(rangeBadge);
 
-      const info=document.createElement('small');info.className='block text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5';
+      const info=document.createElement('small');info.className='eco-row-info';
       const opts=SELECT_OPTIONS[x.id];
       let input;
       if(opts){
@@ -6145,24 +6495,35 @@ function render(values){
         }
         if(x.missing)check.checked=!!input.value;
         refreshRowState();
+        applyReviewFilter();
         update();
       };
       input.addEventListener(opts?'change':'input', onValChange);
+      input.addEventListener('keydown', e=>{
+        if(e.key!=='Enter')return;
+        e.preventDefault();
+        const fields=[...rows.querySelectorAll('.eco-row:not([hidden]) input:not([type=checkbox]):not([readonly]), .eco-row:not([hidden]) select')];
+        const idx=fields.indexOf(input);
+        const nxt=idx>=0?fields[idx+1]:null;
+        if(nxt){nxt.focus();if(nxt.select)try{nxt.select();}catch{}}
+        else if(!apply.disabled){apply.focus();}
+      });
       if(x.kind==='date'){
         input.onblur=()=>{
           const exp=expandShortYear(input.value, x.id);
-          if(exp!==input.value){input.value=exp;update();}
+          if(exp!==input.value){input.value=exp;refreshRowState();applyReviewFilter();update();}
         };
       }
     }
   }
+  applyReviewFilter();
   update();
 }
 
 el('ecoPick').onclick=()=>{prewarmWorker();appendPending=false;setEcoMode('photo');file.value='';file.click();};
 el('ecoCamPick').onclick=()=>{prewarmWorker();appendPending=false;setEcoMode('photo');if(camFile){camFile.value='';camFile.click();}else{file.value='';file.click();}};
 el('ecoCancel').onclick=()=>clear(false);
-img.onclick=()=>img.classList.toggle('big');
+img.onclick=openLightbox;
 const handlePhotoFile=f=>{
   if(!f){appendPending=false;return;}
   const isAppend=appendPending&&entries.length>0;
@@ -6187,6 +6548,7 @@ async function scan(photo, explicitTurn=null, append=false){
   clear(true);
   const token=version;
   el('ecoReview').hidden=false;
+  syncEcoExpanded();
   cropWrap.hidden=false; imgTools.hidden=false;
   setProgress(8,'Preparando imagen localmente…');
   msg.textContent='Leyendo medidas en este dispositivo…';
@@ -6237,7 +6599,7 @@ async function scan(photo, explicitTurn=null, append=false){
   }catch(e){
     broken=true;
     console.error(e);
-    if(token===version){setProgress(null);msg.textContent='No se pudo leer la imagen. Probá rotarla, marcar una zona de recorte o ajustar el contraste.';}
+    if(token===version){setProgress(null);setAdjustOpen(true);msg.textContent='No se pudo leer la imagen. Probá rotarla, marcar una zona de recorte o ajustar el contraste.';}
   }finally{clearTimeout(timer);releaseWorker(broken);}
 }
 
@@ -6273,6 +6635,20 @@ apply.onclick=()=>{
     showToast('Evolución HC actualizada · '+list.length+' datos');
   }
 };
+
+// Precalentamiento diferido del worker OCR en reposo (sin frenar el arranque en móvil)
+const scheduleIdlePrewarm=()=>{
+  const devMem=navigator.deviceMemory||4;
+  if(devMem<4)return;
+  const run=()=>{try{prewarmWorker();}catch{}};
+  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:4500});
+  else setTimeout(run,2600);
+};
+if(document.readyState==='complete')scheduleIdlePrewarm();
+else window.addEventListener('load',scheduleIdlePrewarm,{once:true});
+['ecoPick','ecoCamPick'].forEach(id=>{
+  el(id)?.addEventListener('pointerenter',()=>{try{prewarmWorker();}catch{}},{once:true,passive:true});
+});
 })();
 
 function findActiveVerticalBand(d,w,h){

@@ -1,14 +1,22 @@
 // Bocalandro Fetal · Service Worker offline para GitHub Pages (100% local)
-const CACHE_NAME = 'bocalandro-fetal-v4';
+const CACHE_NAME = 'bocalandro-fetal-v24';
 const PRECACHE_URLS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
+      .catch(() => {})
+      .then(() => {
+        if (!self.registration || !self.registration.active) return self.skipWaiting();
+      })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
