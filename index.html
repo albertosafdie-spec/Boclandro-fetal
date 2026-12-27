@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bocalandro Fetal" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Bocalandro Fetal v32 · Medicina Fetal &amp; Obstetricia</title>
+  <title>Bocalandro Fetal v33 · Medicina Fetal &amp; Obstetricia</title>
 
   <!-- Tipografía limpia y legible (Inter) -->
   
@@ -2186,7 +2186,7 @@ html.dark #ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.24);c
       const swCode = [
         "// Bocalandro Fetal · Service Worker offline para GitHub Pages (100% local)",
         "const CACHE_PREFIX = 'bocalandro-fetal-';",
-        "const CACHE_NAME = CACHE_PREFIX + 'v32';",
+        "const CACHE_NAME = CACHE_PREFIX + 'v33';",
         "const PRECACHE_URLS = ['./', './index.html'];",
         "",
         "self.addEventListener('install', (event) => {",
@@ -4921,7 +4921,7 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
 
       // 6. Guardia
       const gParts = [];
-      if (state.bishop !== null) gParts.push('BISHOP ' + state.bishop + '/13');
+      
       if (state.cervix !== null) gParts.push('CERVICOMETRÍA ' + state.cervix + ' MM');
       const anyMgTox = Array.from(document.querySelectorAll('.mg-tox')).some(c => c.checked);
       if (anyMgTox) gParts.push('ALERTA TOXICIDAD MGSO4 (SUSPENDER + GLUCONATO CA 10%)');
@@ -5983,7 +5983,10 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
           saveDraftToStorage();
         });
       });
-      document.querySelectorAll('.mg-tox, .bishop-sel').forEach(el => {
+      document.querySelectorAll('.bishop-sel').forEach(el => {
+        el.addEventListener('change', () => { computeGuardia(); updateTabDots(); saveDraftToStorage(); });
+      });
+      document.querySelectorAll('.mg-tox').forEach(el => {
         el.addEventListener('change', () => { computeGuardia(); updateTabDots(); buildHCText(); saveDraftToStorage(); });
       });
       document.getElementById('cervix-mm').addEventListener('input', () => { computeGuardia(); updateTabDots(); buildHCText(); saveDraftToStorage(); });

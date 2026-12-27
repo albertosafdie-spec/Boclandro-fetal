@@ -1,6 +1,6 @@
 // Bocalandro Fetal · Service Worker offline para GitHub Pages (100% local)
 const CACHE_PREFIX = 'bocalandro-fetal-';
-const CACHE_NAME = CACHE_PREFIX + 'v32';
+const CACHE_NAME = CACHE_PREFIX + 'v33';
 const PRECACHE_URLS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
