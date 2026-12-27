@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bocalandro Fetal" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Bocalandro Fetal v31 · Medicina Fetal &amp; Obstetricia</title>
+  <title>Bocalandro Fetal v32 · Medicina Fetal &amp; Obstetricia</title>
 
   <!-- Tipografía limpia y legible (Inter) -->
   
@@ -694,7 +694,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <!-- ===================================================================== -->
   <!-- CONTENIDO PRINCIPAL                                                   -->
   <!-- ===================================================================== -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 md:py-7"><aside style="background:#fffbeb;color:#78350f;padding:9px 14px;border-radius:12px;margin-bottom:12px;font-size:12px" class="print:hidden"><b>v31 · En validación</b> · Verificá cada resultado antes de usarlo. PFE individual con sexo y EG desde 24 semanas. <details><summary style="cursor:pointer">Alcance y referencias</summary>El percentilo individual sigue Fetal Growth y los IP siguen el panel Doppler de Barcelona. Los protocolos y alertas locales son orientativos. CA, gemelares y cribado de PE requieren contraste independiente. Las fotos se confirman campo por campo. <a style="text-decoration:underline" href="https://calc.fetalmedicinebarcelona.org/" target="_blank" rel="noopener noreferrer">Abrir FMB sin enviar datos</a></details></aside><style>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 md:py-7"><style>
+.gem-switch{position:relative;display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0}
+.gem-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.gem-track{position:relative;display:inline-flex;align-items:center;width:52px;height:30px;border-radius:999px;background:rgba(113,113,122,.28);border:1px solid rgba(113,113,122,.25);transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+html.dark .gem-track{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.18)}
+.gem-thumb{position:absolute;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.25);transition:transform .18s ease}
+.gem-switch input:checked + .gem-track{background:#0284c7;border-color:#0284c7}
+.gem-switch input:checked + .gem-track .gem-thumb{transform:translateX(22px)}
+.gem-switch input:focus-visible + .gem-track{box-shadow:0 0 0 3px rgba(14,165,233,.35)}
+
 #ecoRead{border-radius:20px;padding:10px 14px;margin-bottom:16px;font-size:13px;transition:border-color 140ms ease,box-shadow 140ms ease,padding 140ms ease}
 #ecoRead[data-expanded="true"]{border-radius:24px;padding:14px 16px}
 #ecoRead.eco-drag{border-color:#0284c7!important;box-shadow:0 0 0 4px rgba(14,165,233,.22)}
@@ -1505,6 +1514,17 @@ html.dark #ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.24);c
     <!-- PESTAÑA 4: GEMELARES (CORIONICIDAD + AMNIONICIDAD + ESPEJO)         -->
     <!-- =================================================================== -->
     <section id="tab-gemelares" class="tab-section tab-enter hidden space-y-6">
+      <div class="glass-card rounded-3xl px-5 py-4 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight uppercase text-zinc-950 dark:text-white">GEMELAR</h1>
+          <p id="gemelar-toggle-status" class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Desactivado · Activá el interruptor para cargar un embarazo gemelar</p>
+        </div>
+        <label class="gem-switch" title="Activar embarazo gemelar">
+          <input id="toggle-gemelar" type="checkbox" role="switch" aria-label="Activar embarazo gemelar" />
+          <span class="gem-track"><span class="gem-thumb"></span></span>
+        </label>
+      </div>
+      <div id="twins-body" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">Embarazo gemelar</h1>
@@ -1553,6 +1573,7 @@ html.dark #ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.24);c
 
       <!-- Vista en Espejo: Feto A | Feto B -->
       <div id="twins-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -1959,6 +1980,7 @@ html.dark #ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.24);c
       rciuConduct: '',
       plgf: { sflt1: null, plgf: null, ratio: null, interp: '' },
       pe1t: { evaluated: false, urgent: false, tam: null, risk: '', plan: '', details: [] },
+      gemelarEnabled: false,
       chorio: 'mono',
       amnion: 'bi',
       twins: { disc: null, quintero: null, gratacos: null, taps: null, hasData: false, A: null, B: null },
@@ -2164,7 +2186,7 @@ html.dark #ecoFilterReview[data-active="true"]{background:rgba(245,158,11,.24);c
       const swCode = [
         "// Bocalandro Fetal · Service Worker offline para GitHub Pages (100% local)",
         "const CACHE_PREFIX = 'bocalandro-fetal-';",
-        "const CACHE_NAME = CACHE_PREFIX + 'v31';",
+        "const CACHE_NAME = CACHE_PREFIX + 'v32';",
         "const PRECACHE_URLS = ['./', './index.html'];",
         "",
         "self.addEventListener('install', (event) => {",
@@ -4185,10 +4207,29 @@ psvField.setAttribute('aria-invalid',String(psvInvalid));psvField.style.outline=
       )).join('');
     }
 
+    function setGemelarEnabled(on, opts = {}) {
+      state.gemelarEnabled = Boolean(on);
+      const sw = document.getElementById('toggle-gemelar');
+      const body = document.getElementById('twins-body');
+      const st = document.getElementById('gemelar-toggle-status');
+      if (sw) sw.checked = state.gemelarEnabled;
+      if (body) body.classList.toggle('hidden', !state.gemelarEnabled);
+      if (st) st.textContent = state.gemelarEnabled ? 'Activo · Embarazo gemelar habilitado' : 'Desactivado · Activá el interruptor para cargar un embarazo gemelar';
+      if (!opts.skipRecalc) {
+        computeTwins();
+        updateTabDots();
+        buildHCText();
+        saveDraftToStorage();
+      }
+    }
     function updateTwinsHeaderUI() {
       // Bicoriales siempre son Biamnióticos
       if (state.chorio === 'bi') state.amnion = 'bi';
 
+      const gSw=document.getElementById('toggle-gemelar'),gBody=document.getElementById('twins-body'),gSt=document.getElementById('gemelar-toggle-status');
+      if(gSw)gSw.checked=Boolean(state.gemelarEnabled);
+      if(gBody)gBody.classList.toggle('hidden',!state.gemelarEnabled);
+      if(gSt)gSt.textContent=state.gemelarEnabled?'Activo · Embarazo gemelar habilitado':'Desactivado · Activá el interruptor para cargar un embarazo gemelar';
       document.querySelectorAll('.chorio-btn').forEach(b => {
         setAttr(b, 'data-active', b.dataset.chorio === state.chorio ? 'true' : 'false');
       });
@@ -4500,7 +4541,7 @@ const pct=twinPct(validEfw,gaW,sex,state.chorio==='mono');
         datacion: state.gaDays > 0,
         biometria: Boolean(state.efw || (state.fetalSex && state.fetalSex !== 'U') || (state.bio && (state.bio.dbp || state.bio.cc || state.bio.ca || state.bio.lf)) || (state.la && (state.la.bvm !== null || state.la.adecuado)) || state.presentacion || Boolean(state.lcf) || state.placenta || (state.prevVisits && state.prevVisits.some(v => (v.dateStr || '').trim() || String(v.efw || '').trim()))),
         doppler: Boolean(d.auPi != null || d.acmPi != null || d.acmPsv != null || d.utaMean != null || d.dvPi != null || (d.auFlow && d.auFlow !== 'presente') || (d.dvFlow && d.dvFlow !== 'presente') || d.ctg === 'patologico' || state.plgf.ratio !== null || state.pe1t.evaluated),
-        gemelares: Boolean(state.twins && state.twins.hasData),
+        gemelares: Boolean(state.gemelarEnabled),
         guardia: Boolean(state.bishop !== null || state.cervix !== null || Array.from(document.querySelectorAll('.mg-tox')).some(c => c.checked)),
         informe: Boolean(state.hcManualDirty || (state.hcExtras||'').trim() || (document.getElementById('ecoGA')?.value||'').trim() || (document.getElementById('ecoDate')?.value||'').trim() || (document.getElementById('ecoDue')?.value||'').trim())
       };
@@ -4826,6 +4867,8 @@ const pct=twinPct(validEfw,gaW,sex,state.chorio==='mono');
       }
       if(dopParts.length)lines.push('DOPPLER','',...dopParts);
       if(d.ctg==='patologico')lines.push('CTG PATOLÓGICO');
+      const prevValid=(state.prevVisits||[]).filter(v=>v._gaDays&&v.efw&&(v.dateStr||'').trim());
+      if(prevValid.length)lines.push('CONTROLES PREVIOS: '+prevValid.map(v=>v.dateStr.trim()+' ('+fmtGA(v._gaDays).replace('.','+')+' SEM) '+Math.round(parseFloat(v.efw))+' G'+pct(v._pct)).join(' · '));
       if(state.maxDropRaw>50)lines.push('ALERTA CAÍDA '+state.maxDropRaw.toFixed(1).replace('.',',')+'P ('+state.maxDropDays+'D)');
       if(state.efw&&state.efwPct!=null&&(state.efwPct<10||state.efwPct>90)&&state.efwClass)lines.push('CLASIFICACIÓN PFE (BCNATAL): '+state.efwClass.replace(/^PFE\s*/i,''));
 
@@ -4844,7 +4887,7 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
       }
 
       // 5. Gemelares
-      if (state.twins.hasData) {
+      if (state.gemelarEnabled) {
         const tipo = state.chorio === 'bi' ? 'BC-BA' : (state.amnion === 'mono' ? 'MC-MA' : 'MC-BA');
         const tParts = ['GEMELAR ' + tipo];
         const fmtTwin = (lbl, tw) => {
@@ -4856,7 +4899,7 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
           if (tw.au && tw.au !== 'no_eval') bits.push(tw.au === 'normal' ? 'AU POS.' : tw.au === 'intermitente' ? 'AU FDFA/R INTERM.' : 'AU FDFA/R PERSIST.');
           if (tw.psv !== null && tw.crit !== 'obito') bits.push('VPS ' + decimal(tw.psv) + ' CM/S' + (tw.mom !== null ? ' (' + decimal(tw.mom, 2) + ' MoM)' : ''));
           if (tw.crit && tw.crit !== 'normal') bits.push(tw.crit === 'dv' ? 'DV PATOL.' : tw.crit === 'hidrops' ? 'HIDROPS' : 'ÓBITO');
-          if (!bits.length) return '';
+          if (!bits.length) return (tw.sex && tw.sex !== 'U') ? (lbl + ' (' + tw.sex + ')') : '';
           return lbl + (tw.sex && tw.sex !== 'U' ? ' (' + tw.sex + ')' : '') + ' ' + bits.join(', ');
         };
         const tA = fmtTwin('FETO A', state.twins.A);
@@ -4922,7 +4965,9 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
           if (state.pe1t.evaluated) {
             cLines.push((state.pe1t.urgent ? 'ALERTA TA / PE: ' : 'CRIBADO PE 1T: ') + state.pe1t.risk + (state.pe1t.tam ? ' (TAM ' + state.pe1t.tam.toFixed(0) + ' MMHG)' : '') + ' · ' + state.pe1t.plan);
           }
-          if (state.twins.hasData) {
+          const prevLine = lines.find(l => l.startsWith('CONTROLES PREVIOS: '));
+          if (prevLine) cLines.push(prevLine);
+          if (state.gemelarEnabled) {
             const twLine = lines.find(l => l.startsWith('GEMELAR '));
             if (twLine) cLines.push(twLine);
           }
@@ -5327,7 +5372,9 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
       // Gemelares
       state.chorio = 'mono';
       state.amnion = 'bi';
+      state.gemelarEnabled = false;
       renderTwinsInputs();
+      setGemelarEnabled(false, { skipRecalc: true });
 
       // Guardia (restablece indicación y velocidades de infusión sin arrastre entre pacientes)
       state.mgMode = 'pe';
@@ -5381,6 +5428,7 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
           lcf: state.lcf || '',
           presentacion: state.presentacion || '',
           placenta: state.placenta || '',
+          gemelarEnabled: Boolean(state.gemelarEnabled),
           chorio: state.chorio,
           amnion: state.amnion,
           mgMode: state.mgMode,
@@ -5469,6 +5517,7 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
         state.lcf = d.lcf || '';
         state.presentacion = d.presentacion || '';
         state.placenta = d.placenta || '';
+        state.gemelarEnabled = Boolean(d.gemelarEnabled);
         if (d.chorio) state.chorio = d.chorio;
         if (d.amnion) state.amnion = d.amnion;
         state.mgMode = d.mgMode === 'neuro' ? 'neuro' : 'pe';
@@ -5894,6 +5943,10 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
       });
 
       // Gemelares
+      document.getElementById('toggle-gemelar')?.addEventListener('change', e => {
+        triggerHaptic(6);
+        setGemelarEnabled(e.target.checked);
+      });
       document.querySelectorAll('.chorio-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.chorio = btn.dataset.chorio;
@@ -6054,6 +6107,7 @@ if (state.rciuStage && state.rciuStage !== 'Doppler / Crecimiento normal' && sta
       updateMgScheme();
       updateMgDrip();
       renderGuardiaGuide();
+      setGemelarEnabled(state.gemelarEnabled, { skipRecalc: true });
       updatePresentacionUI();
 
       // Estado inicial: pestaña EG, Eco 1T (por defecto EG), protocolo y recálculo
@@ -6631,6 +6685,7 @@ function save(x){
   const value=x.input.value;
   const twId=twinFieldId(x);
   if(twId&&el(twId)){
+    if(typeof setGemelarEnabled==='function')setGemelarEnabled(true,{skipRecalc:true});
     if(x.id==='dop-au-flow')el(twId).value=(value==='ausente'||value==='reverso')?'ausente':'normal';
     else if(x.id==='dop-dv-flow')el(twId).value=(value==='ausente'||value==='reversa')?'dv':'normal';
     else if(x.id==='fetalSex'){
