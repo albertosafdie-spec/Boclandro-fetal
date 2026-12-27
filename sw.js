@@ -1,15 +1,16 @@
 // Bocalandro Fetal · Service Worker offline para GitHub Pages (100% local)
-const CACHE_NAME = 'bocalandro-fetal-v24';
+const CACHE_PREFIX = 'bocalandro-fetal-';
+const CACHE_NAME = CACHE_PREFIX + 'v31';
 const PRECACHE_URLS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .catch(() => {})
       .then(() => {
         if (!self.registration || !self.registration.active) return self.skipWaiting();
       })
+      .catch((err) => caches.delete(CACHE_NAME).catch(() => {}).then(() => { throw err; }))
   );
 });
 
@@ -22,7 +23,11 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -44,7 +49,9 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() =>
-        caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+        caches.open(CACHE_NAME).then((cache) =>
+          cache.match(req).then((hit) => hit || (req.mode === 'navigate' ? cache.match('./index.html') : undefined))
+        )
       )
   );
 });
